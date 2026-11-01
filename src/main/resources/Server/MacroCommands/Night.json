@@ -1,7 +1,8 @@
 {
   "Name": "night",
+  "Description": "server.macroCommands.sirenscommands.night",
+  "PermissionGroup": "hytale:WorldEditor",
   "Commands": [
     "time set 21"
-  ],
-  "Description": "server.macroCommands.sirenscommands.night"
+  ]
 }

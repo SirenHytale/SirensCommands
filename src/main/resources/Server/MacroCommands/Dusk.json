@@ -1,0 +1,11 @@
+{
+  "Name": "dusk",
+  "Description": "server.macroCommands.sirenscommands.dusk",
+  "PermissionGroup": "hytale:WorldEditor",
+  "Commands": [
+    "time Dusk"
+  ],
+  "Aliases": [
+    "sunset"
+  ]
+}

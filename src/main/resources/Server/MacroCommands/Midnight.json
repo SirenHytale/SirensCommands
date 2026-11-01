@@ -1,0 +1,8 @@
+{
+  "Name": "midnight",
+  "Description": "server.macroCommands.sirenscommands.midnight",
+  "PermissionGroup": "hytale:WorldEditor",
+  "Commands": [
+    "time Midnight"
+  ]
+}

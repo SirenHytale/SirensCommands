@@ -1,67 +1,83 @@
 package plugin.siren.Commands;
 
-import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.command.system.AbstractCommand;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.basecommands.CommandBase;
+import com.hypixel.hytale.server.core.permissions.HytalePermissions;
+import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
-import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import plugin.siren.Utils.AfkManager;
+import plugin.siren.Utils.Text;
 
 import javax.annotation.Nonnull;
-import java.awt.*;
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import java.util.UUID;
 
-public class PlayersCmd extends AbstractCommand {
+/**
+ * Who is connected to the server.
+ *
+ * <p>Vanilla {@code /who} lists players world by world. This is the one-line
+ * summary with a count, and it marks who is away - the two questions people
+ * actually ask are "how busy is it?" and "is anyone around?", and a plain list
+ * answers neither.</p>
+ */
+public class PlayersCmd extends CommandBase {
 
-    public PlayersCmd() {
-        super("players","server.commands.sirenscommands.players");
+    public PlayersCmd(){
+        super("players", "server.commands.sirenscommands.players");
 
-        this.addAliases("list");
+        addAliases("list", "online");
 
-        this.setPermissionGroups("Adventure");
+        requirePermission(HytalePermissions.fromCommand("sirenscommands.players"));
+        setPermissionGroups(HytalePermissionsProvider.GROUP_NONE);
     }
 
-    @Nonnull
     @Override
-    protected CompletableFuture<Void> execute(@Nonnull CommandContext context) {
-        return CompletableFuture.runAsync(() -> {
-            String playerListStr = "";
+    protected void executeSync(@Nonnull CommandContext context){
+        List<PlayerRef> players = new ArrayList<>(Universe.get().getPlayers());
+        players.sort(Comparator.comparing(PlayerRef::getUsername, String.CASE_INSENSITIVE_ORDER));
 
-            Collection<PlayerRef> playersCollection = Universe.get().getPlayers();
-            List<PlayerRef> players = playersCollection.stream().toList();
+        int away = 0;
+        for(PlayerRef playerRef : players){
+            UUID uuid = playerRef.getUuid();
+            if(uuid != null && AfkManager.isAfk(uuid)){
+                away++;
+            }
+        }
 
-            for (int i = 0; i < players.size(); i++) {
-                if (i != 0) {
-                    playerListStr += ", ";
-                }
-                PlayerRef playerRef = players.get(i);
+        context.sendMessage(Message.translation(away > 0
+                        ? "server.commands.sirenscommands.players.countAway"
+                        : "server.commands.sirenscommands.players.count")
+                .param("count", players.size())
+                .param("away", away)
+                .color(Text.CYAN)
+                .bold(true));
 
-                playerListStr += playerRef.getUsername();
+        if(players.isEmpty()){
+            return;
+        }
+
+        // Composed from children rather than joined into one string, so an away
+        // player can be greyed out individually.
+        Message line = Message.empty();
+        for(int i = 0; i < players.size(); i++){
+            if(i != 0){
+                line.insert(Message.raw(", ").color(Text.MUTED));
             }
 
-            String playerCount = "There ";
+            PlayerRef playerRef = players.get(i);
+            UUID uuid = playerRef.getUuid();
+            boolean isAway = uuid != null && AfkManager.isAfk(uuid);
 
-            if (players.size() == 1) {
-                playerCount += "is";
-            } else {
-                playerCount += "are";
+            line.insert(Message.raw(playerRef.getUsername()).color(isAway ? Text.MUTED : Text.ACCENT));
+            if(isAway){
+                line.insert(Message.raw(" [afk]").color(Text.MUTED).italic(true));
             }
+        }
 
-            playerCount += " " + Integer.toString(players.size()) + " ";
-
-            if (players.size() == 1) {
-                playerCount += "player";
-            } else {
-                playerCount += "players";
-            }
-
-            playerCount += " connected to the server.";
-
-            context.sendMessage(Message.raw(playerCount).color(Color.YELLOW));
-            context.sendMessage(Message.raw(playerListStr).color(Color.YELLOW));
-        });
+        context.sendMessage(line);
     }
 }

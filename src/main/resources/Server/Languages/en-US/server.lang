@@ -1,20 +1,468 @@
-# === commands ==
+# =====================================================================
+#  Siren's Commands - en-US
+#
+#  Keys are written BARE here and referenced with the full "server."
+#  prefix from Java and JSON. Numeric params use ICU's {name, number}
+#  form; everything else is a plain {name}.
+# =====================================================================
 
-commands.sirenscommands.list = View a list of all the commands added to Siren's commands.
+
+# === the mod's own index ===
+
+commands.sirenscommands.list = View a list of all the commands added to Siren's Commands.
+commands.sirenscommands.list.version = Version {version}
+commands.sirenscommands.list.section.desc = Which group of commands to show. Leave it off to see the groups.
+commands.sirenscommands.list.indexHeader = Pick a group:
+commands.sirenscommands.list.indexHint = Type /scmds <group> to see one.
+commands.sirenscommands.list.unknownSection = There is no group called "{section}".
+commands.sirenscommands.list.messaging = messaging - talking privately ({count, number})
+commands.sirenscommands.list.teleport = teleport - getting around ({count, number})
+commands.sirenscommands.list.homes = homes - places of your own ({count, number})
+commands.sirenscommands.list.players = players - who is here ({count, number})
+commands.sirenscommands.list.server = server - notices and kits ({count, number})
+commands.sirenscommands.list.world = world - time, weather and upkeep ({count, number})
+
 commands.sirenscommands.players = See a list of all players connected to the server.
+commands.sirenscommands.players.count = {count, number} online
+commands.sirenscommands.players.countAway = {count, number} online, {away, number} away
+
+commands.sirenscommands.mods.desc = List the mods loaded on this server, with their versions.
+commands.sirenscommands.mods.header = {count, number} mods loaded
+commands.sirenscommands.mods.entry = {name} {version} ({state})
 
 
-# === macroCommands ==
+# === private messaging ===
 
-macroCommands.sirenscommands.back = Teleports player to there previous back (runs tp back but shorter bindings).
-macroCommands.sirenscommands.day = Sets the time of day in the world to 7.
+commands.sirenscommands.msg.desc = Send a private message to one player.
+commands.sirenscommands.msg.player.desc = Who to message.
+commands.sirenscommands.msg.message.desc = What to say to them.
+commands.sirenscommands.msg.incoming = {username} whispers: {message}
+commands.sirenscommands.msg.outgoing = to {username}: {message}
+commands.sirenscommands.msg.self = You cannot message yourself.
+commands.sirenscommands.msg.empty = Say something to send.
+commands.sirenscommands.msg.refused = {username} is not accepting private messages right now.
+commands.sirenscommands.msg.failed = That could not be sent.
+commands.sirenscommands.msg.targetAway = {username} is away, so they may not answer.
+commands.sirenscommands.msg.targetAwayReason = {username} is away ({reason}), so they may not answer.
+
+commands.sirenscommands.reply.desc = Reply to the last person who messaged you.
+commands.sirenscommands.reply.message.desc = What to say back.
+commands.sirenscommands.reply.nobody = Nobody has messaged you yet.
+commands.sirenscommands.reply.offline = They have gone offline.
+
+commands.sirenscommands.msgtoggle.desc = Turn private messages on or off for yourself.
+commands.sirenscommands.msgtoggle.on = You will receive private messages again.
+commands.sirenscommands.msgtoggle.off = You will no longer receive private messages.
+
+commands.sirenscommands.socialspy.desc = Watch every private message sent on the server.
+commands.sirenscommands.socialspy.on = Social spy is on.
+commands.sirenscommands.socialspy.off = Social spy is off.
+commands.sirenscommands.socialspy.entry = [spy] {from} to {to}: {message}
+
+
+# === teleport requests ===
+
+commands.sirenscommands.tpa.desc = Ask another player if you may teleport to them.
+commands.sirenscommands.tpa.player.desc = Who to ask.
+commands.sirenscommands.tpa.incoming = {username} would like to teleport to you.
+commands.sirenscommands.tpa.incomingHere = {username} would like you to teleport to them.
+commands.sirenscommands.tpa.incomingHint = Type /tpaccept or /tpdeny within {seconds, number} seconds.
+commands.sirenscommands.tpa.sent = Asked {username}. They have {seconds, number} seconds to answer.
+commands.sirenscommands.tpa.self = You are already where you are.
+commands.sirenscommands.tpa.failed = That request could not be sent.
+commands.sirenscommands.tpa.accepted = {username} accepted your request.
+commands.sirenscommands.tpa.teleported = Teleported to {username}.
+commands.sirenscommands.tpa.targetGone = They are no longer available to teleport to.
+commands.sirenscommands.tpa.requesterGone = {username} is no longer online.
+commands.sirenscommands.tpa.displaced = Your request to {username} was replaced by a newer one.
+commands.sirenscommands.tpa.expiredTarget = The request from {username} expired.
+commands.sirenscommands.tpa.expiredRequester = Your teleport request expired without an answer.
+commands.sirenscommands.tpa.warmup = Stand still for {seconds, number} seconds.
+commands.sirenscommands.tpa.warmupMoved = You moved, so the teleport was canceled.
+commands.sirenscommands.tpa.warmupDamaged = You took damage, so the teleport was canceled.
+
+commands.sirenscommands.tpahere.desc = Ask another player to teleport to you.
+commands.sirenscommands.tpahere.player.desc = Who to ask.
+
+commands.sirenscommands.tpaccept.desc = Accept the teleport request waiting on you.
+commands.sirenscommands.tpaccept.accepted = You accepted {username}'s request.
+commands.sirenscommands.tpaccept.none = You have no teleport request waiting.
+
+commands.sirenscommands.tpdeny.desc = Turn down the teleport request waiting on you.
+commands.sirenscommands.tpdeny.denied = You turned down {username}'s request.
+commands.sirenscommands.tpdeny.notified = {username} turned down your teleport request.
+commands.sirenscommands.tpdeny.none = You have no teleport request to turn down.
+
+commands.sirenscommands.tpcancel.desc = Withdraw your teleport request, or stop a warmup.
+commands.sirenscommands.tpcancel.cancelled = Withdrew your request to {username}.
+commands.sirenscommands.tpcancel.notified = {username} withdrew their teleport request.
+commands.sirenscommands.tpcancel.warmup = Teleport canceled.
+commands.sirenscommands.tpcancel.none = You have nothing to cancel.
+
+
+# === homes ===
+
+commands.sirenscommands.sethome.desc = Save where you are standing as a named home.
+commands.sirenscommands.sethome.name.desc = What to call it. Defaults to "home".
+commands.sirenscommands.sethome.created = Home "{name}" set. You are using {used, number} of {limit, number}.
+commands.sirenscommands.sethome.moved = Home "{name}" moved here.
+commands.sirenscommands.sethome.limit = You already have {limit, number} homes. Delete one first.
+commands.sirenscommands.sethome.badName = Home names use letters, digits, _ and -, up to {max, number} characters.
+commands.sirenscommands.sethome.reservedName = "{name}" is reserved, because /home {name} means something else. Pick another name.
+
+commands.sirenscommands.home.desc = Travel to one of your homes.
+commands.sirenscommands.home.named.desc = Travel to a home by name.
+commands.sirenscommands.home.name.desc = Which home to travel to.
+commands.sirenscommands.home.list.desc = See the homes you have.
+commands.sirenscommands.home.delete.desc = Delete one of your homes.
+commands.sirenscommands.home.travelled = Traveled to "{name}".
+commands.sirenscommands.home.unknown = You have no home called "{name}".
+commands.sirenscommands.home.noneAtAll = You have not set any homes yet.
+commands.sirenscommands.home.listHint = Type /sethome to set one. You may keep {limit, number}.
+commands.sirenscommands.home.listHeader = Your homes ({used, number} of {limit, number})
+commands.sirenscommands.home.listEntry = {name} - {world} at {position}
+commands.sirenscommands.home.worldGone = "{name}" was in {world}, which no longer exists.
+commands.sirenscommands.home.failed = Your homes could not be read.
+
+commands.sirenscommands.homes.desc = See the homes you have.
+
+commands.sirenscommands.delhome.desc = Delete one of your homes.
+commands.sirenscommands.delhome.name.desc = Which home to delete. Defaults to "home".
+commands.sirenscommands.delhome.deleted = Deleted home "{name}".
+
+
+# === who is here ===
+
+commands.sirenscommands.playtime.desc = See how long a player has played on this server.
+commands.sirenscommands.playtime.player.desc = Who to check. Leave it off for yourself.
+commands.sirenscommands.playtime.result = {username} has played for {duration}.
+
+commands.sirenscommands.seen.desc = See when a player was last online.
+commands.sirenscommands.seen.player.desc = Who to check.
+commands.sirenscommands.seen.online = {username} is online now.
+commands.sirenscommands.seen.away = {username} is online but away, for {duration}.
+commands.sirenscommands.seen.awayReason = {username} is online but away for {duration} ({reason}).
+commands.sirenscommands.seen.offline = {username} was last seen {ago}.
+
+commands.sirenscommands.firstjoin.desc = See when a player first joined this server.
+commands.sirenscommands.firstjoin.player.desc = Who to check. Leave it off for yourself.
+commands.sirenscommands.firstjoin.result = {username} first joined on {date}, {ago}.
+
+commands.sirenscommands.lookup.neverSeen = No player called "{username}" has played here.
+commands.sirenscommands.lookup.consoleNeedsName = Name a player - the console has no playtime of its own.
+commands.sirenscommands.lookup.failed = That player could not be looked up.
+
+commands.sirenscommands.whois.desc = See everything about a player at once.
+commands.sirenscommands.whois.header = {username}
+commands.sirenscommands.whois.uuid = uuid: {value}
+commands.sirenscommands.whois.world = world: {value}
+commands.sirenscommands.whois.position = position: {value}
+commands.sirenscommands.whois.group = group: {value}
+commands.sirenscommands.whois.ping = ping: {value}
+commands.sirenscommands.whois.playtime = playtime: {value}
+commands.sirenscommands.whois.firstjoin = first joined: {value}
+commands.sirenscommands.whois.afk = away: {value}
+
+commands.sirenscommands.near.desc = See which players are close by.
+commands.sirenscommands.near.radius.desc = How far to look, in blocks.
+commands.sirenscommands.near.header = {count, number} players within {radius, number} blocks
+commands.sirenscommands.near.entry = {username} - {distance, number} blocks
+commands.sirenscommands.near.entryAfk = {username} - {distance, number} blocks [afk]
+commands.sirenscommands.near.nobody = Nobody else is within {radius, number} blocks.
+commands.sirenscommands.near.failed = Your position could not be read.
+
+
+# === away ===
+
+commands.sirenscommands.afk.desc = Mark yourself as away, with an optional reason.
+commands.sirenscommands.afk.reason.desc = Why you are away.
+commands.sirenscommands.afk.now = You are now marked away.
+commands.sirenscommands.afk.nowReason = You are now marked away: {reason}
+commands.sirenscommands.afk.back = Welcome back.
+commands.sirenscommands.afk.nowAway = {username} is now away.
+commands.sirenscommands.afk.nowAwayReason = {username} is now away: {reason}
+commands.sirenscommands.afk.returned = {username} is back.
+commands.sirenscommands.afk.kicked = Disconnected for being away too long.
+commands.sirenscommands.afk.failed = Your away state could not be changed.
+
+
+# === getting around ===
+
+commands.sirenscommands.rtp.desc = Teleport somewhere random and safe in this world.
+commands.sirenscommands.rtp.searching = Looking for somewhere to put you...
+commands.sirenscommands.rtp.arrived = Dropped you at {position}.
+commands.sirenscommands.rtp.noSpot = Could not find anywhere safe. Try again.
+commands.sirenscommands.rtp.cooldown = You can do that again in {duration}.
+commands.sirenscommands.rtp.disabled = Random teleport is turned off on this server.
+commands.sirenscommands.rtp.failed = That could not be done.
+
+commands.sirenscommands.back.desc = Return to where you last died.
+commands.sirenscommands.back.recorded = Type /back to return to where you died.
+commands.sirenscommands.back.returned = Returned to where you died, at {position}.
+commands.sirenscommands.back.noDeath = You have not died recently.
+commands.sirenscommands.back.worldGone = You died in {world}, which no longer exists.
+commands.sirenscommands.back.failed = That could not be done.
+
+commands.sirenscommands.tpall.desc = Teleport every online player to you.
+commands.sirenscommands.tpall.summonedAll = Summoned {count, number} players.
+commands.sirenscommands.tpall.summoned = {username} summoned you.
+commands.sirenscommands.tpall.nobody = There is nobody else online.
+commands.sirenscommands.tpall.failed = That could not be done.
+
+commands.sirenscommands.tpworld.desc = Travel to another world's spawn point.
+commands.sirenscommands.tpworld.world.desc = Which world to travel to.
+commands.sirenscommands.tpworld.travelled = Traveled to {world}.
+commands.sirenscommands.tpworld.already = You are already in that world.
+commands.sirenscommands.tpworld.noSpawn = {world} has no spawn point set.
+
+
+# === upkeep ===
+
+commands.sirenscommands.heal.desc = Restore a player's health, stamina, mana and oxygen.
+commands.sirenscommands.heal.healed = Restored {username}.
+commands.sirenscommands.heal.healedByOther = You have been restored.
+commands.sirenscommands.heal.failed = That player has no stats to restore.
+
+commands.sirenscommands.clearinv.desc = Empty a player's inventory.
+commands.sirenscommands.clearinv.confirm = This will empty your inventory. Run /clearinv again to confirm.
+commands.sirenscommands.clearinv.confirmOther = This will empty {username}'s inventory. Run it again to confirm.
+commands.sirenscommands.clearinv.cleared = Your inventory is now empty.
+commands.sirenscommands.clearinv.clearedOther = Emptied {username}'s inventory.
+commands.sirenscommands.clearinv.clearedByOther = Your inventory was emptied by a moderator.
+
+
+# === weather ===
+
+commands.sirenscommands.sun.desc = Clear the sky in this world.
+commands.sirenscommands.rain.desc = Bring rain to this world.
+commands.sirenscommands.storm.desc = Bring a storm to this world.
+commands.sirenscommands.weather.set = Weather in {world} set to {asset}.
+commands.sirenscommands.weather.unknownAsset = There is no weather asset called "{asset}". Check the config.
+commands.sirenscommands.weather.notConfigured = No weather asset is configured for that command.
+
+
+# === server voice ===
+
+commands.sirenscommands.broadcast.desc = Announce a message to everyone on the server.
+commands.sirenscommands.broadcast.message.desc = What to announce.
+commands.sirenscommands.broadcast.empty = Write something to announce.
+
+commands.sirenscommands.motd.desc = See the server's message of the day.
+commands.sirenscommands.motd.header = Message of the day
+commands.sirenscommands.motd.empty = No message of the day has been set.
+
+commands.sirenscommands.rules.desc = See the server's rules.
+commands.sirenscommands.rules.header = Server rules
+commands.sirenscommands.rules.empty = No rules have been written down.
+
+commands.sirenscommands.kit.desc = Claim a kit, or see which ones you can claim.
+commands.sirenscommands.kit.claim.desc = Claim a kit by name.
+commands.sirenscommands.kit.list.desc = See which kits you can claim.
+commands.sirenscommands.kit.name.desc = Which kit to claim.
+commands.sirenscommands.kit.listHeader = {count, number} kits available to you
+commands.sirenscommands.kit.listEntry = {name}
+commands.sirenscommands.kit.listEntryCooldown = {name} - ready in {duration}
+commands.sirenscommands.kit.claimed = Claimed the {name} kit ({count, number} items).
+commands.sirenscommands.kit.cooldown = You can claim {name} again in {duration}.
+commands.sirenscommands.kit.unknown = There is no kit called "{name}" available to you.
+commands.sirenscommands.kit.none = There are no kits available to you.
+commands.sirenscommands.kit.empty = The {name} kit has nothing in it. Tell an admin.
+commands.sirenscommands.kit.overflow = Some items would not fit and were left out.
+commands.sirenscommands.kit.unknownItem = The kit lists an item that does not exist: {item}
+
+
+# === mail ===
+
+commands.sirenscommands.mail.desc = Leave a message for a player who is not online.
+commands.sirenscommands.mail.send.desc = Write to a player.
+commands.sirenscommands.mail.read.desc = Read the letters waiting for you.
+commands.sirenscommands.mail.clear.desc = Throw away every letter you are holding.
+commands.sirenscommands.mail.player.desc = Who to write to.
+commands.sirenscommands.mail.message.desc = What to say to them.
+commands.sirenscommands.mail.header = You have {count, number} letters
+commands.sirenscommands.mail.entry = from {username}, {ago}: {message}
+commands.sirenscommands.mail.entryUnread = NEW from {username}, {ago}: {message}
+commands.sirenscommands.mail.clearHint = Type /mail clear to throw these away.
+commands.sirenscommands.mail.empty = You have no mail.
+commands.sirenscommands.mail.emptyBody = Write something to send.
+commands.sirenscommands.mail.sent = Mail sent to {username}.
+commands.sirenscommands.mail.arrived = {username} left you mail. Type /mail to read it.
+commands.sirenscommands.mail.waiting = You have {count, number} unread letters. Type /mail to read them.
+commands.sirenscommands.mail.cleared = Threw away {count, number} letters.
+commands.sirenscommands.mail.self = Write it down instead.
+commands.sirenscommands.mail.undeliverable = Your mail to {username} could not be delivered.
+commands.sirenscommands.mail.failed = That could not be done.
+
+
+# === ignoring ===
+
+commands.sirenscommands.ignore.desc = Stop hearing from a player, in chat and in messages.
+commands.sirenscommands.ignore.player.desc = Who to ignore.
+commands.sirenscommands.ignore.added = You are now ignoring {username}.
+commands.sirenscommands.ignore.already = You are already ignoring {username}.
+commands.sirenscommands.ignore.self = You cannot ignore yourself.
+commands.sirenscommands.ignore.exempt = {username} is staff and cannot be ignored.
+commands.sirenscommands.ignore.limit = You cannot ignore more than {limit, number} players.
+commands.sirenscommands.ignore.failed = Your ignore list could not be read.
+
+commands.sirenscommands.unignore.desc = Start hearing from a player again.
+commands.sirenscommands.unignore.player.desc = Who to stop ignoring.
+commands.sirenscommands.unignore.removed = You are no longer ignoring {username}.
+commands.sirenscommands.unignore.notIgnored = You were not ignoring {username}.
+
+commands.sirenscommands.ignorelist.desc = See who you are ignoring.
+commands.sirenscommands.ignorelist.header = You are ignoring {count, number} players
+commands.sirenscommands.ignorelist.entry = {username}
+commands.sirenscommands.ignorelist.empty = You are not ignoring anyone.
+
+
+# === nicknames ===
+
+commands.sirenscommands.nick.desc = Change the name you appear under.
+commands.sirenscommands.nick.name.desc = The name to go by. Use &a, &c and so on for color.
+commands.sirenscommands.nick.reset.desc = Go back to your username.
+commands.sirenscommands.nick.set = You now appear as {name}.
+commands.sirenscommands.nick.cleared = You appear as {username} again.
+commands.sirenscommands.nick.none = You do not have a nickname.
+commands.sirenscommands.nick.taken = Somebody already goes by "{name}".
+commands.sirenscommands.nick.reserved = "{name}" is reserved, because /nick {name} means something else. Pick another name.
+commands.sirenscommands.nick.noColor = You are not allowed to use color codes in a nickname.
+commands.sirenscommands.nick.badName = Nicknames use letters, digits and _, between {min, number} and {max, number} characters.
+commands.sirenscommands.nick.failed = Your nickname could not be changed.
+
+commands.sirenscommands.realname.desc = Find out who is behind a nickname.
+commands.sirenscommands.realname.nickname.desc = The nickname to look up.
+commands.sirenscommands.realname.result = {name} is {username}.
+commands.sirenscommands.realname.unknown = Nobody goes by "{name}".
+
+
+# === chat moderation ===
+
+commands.sirenscommands.mute.desc = Stop a player from speaking in chat.
+commands.sirenscommands.mute.player.desc = Who to mute.
+commands.sirenscommands.mute.muted = {username} is now muted.
+commands.sirenscommands.mute.already = {username} is already muted.
+commands.sirenscommands.mute.youAreMuted = You are muted and cannot speak in chat.
+commands.sirenscommands.mute.failed = That could not be done.
+
+commands.sirenscommands.unmute.desc = Let a muted player speak again.
+commands.sirenscommands.unmute.unmuted = {username} can speak again.
+commands.sirenscommands.unmute.notMuted = {username} was not muted.
+commands.sirenscommands.unmute.youAreUnmuted = You can speak in chat again.
+
+commands.sirenscommands.mutechat.desc = Lock or unlock public chat for everyone.
+commands.sirenscommands.mutechat.announceLocked = Chat has been locked by staff.
+commands.sirenscommands.mutechat.announceUnlocked = Chat is open again.
+commands.sirenscommands.mutechat.locked = Chat is locked right now.
+
+commands.sirenscommands.slowchat.desc = Require a gap between messages, or set 0 to turn it off.
+commands.sirenscommands.slowchat.seconds.desc = Seconds between messages. 0 turns slow mode off.
+commands.sirenscommands.slowchat.on = Slow mode is on: one message every {seconds, number} seconds.
+commands.sirenscommands.slowchat.off = Slow mode is off.
+commands.sirenscommands.slowchat.wait = Slow mode - wait {duration} before speaking again.
+
+commands.sirenscommands.lockdown.desc = Refuse new connections from anyone but staff.
+commands.sirenscommands.lockdown.on = The server is now closed to new players.
+commands.sirenscommands.lockdown.off = The server is open to new players again.
+commands.sirenscommands.lockdown.refused = This server is closed for maintenance. Try again shortly.
+
+
+# === staff ===
+
+commands.sirenscommands.helpop.desc = Ask the online staff for help.
+commands.sirenscommands.helpop.message.desc = What you need help with.
+commands.sirenscommands.helpop.entry = [help] {username} in {world}: {message}
+commands.sirenscommands.helpop.sent = Sent to {count, number} staff.
+commands.sirenscommands.helpop.nobodyOn = No staff are online. Try /mail, or come back later.
+commands.sirenscommands.helpop.cooldown = You can ask again in {duration}.
+commands.sirenscommands.helpop.empty = Say what you need help with.
+commands.sirenscommands.helpop.failed = That could not be sent.
+
+commands.sirenscommands.report.desc = Report a player to the staff.
+commands.sirenscommands.report.player.desc = Who to report.
+commands.sirenscommands.report.reason.desc = What they did.
+commands.sirenscommands.report.entryOnline = [report] {reporter} reports {username} (online): {reason}
+commands.sirenscommands.report.entryOffline = [report] {reporter} reports {username} (offline): {reason}
+commands.sirenscommands.report.filed = Your report about {username} has been sent to staff.
+commands.sirenscommands.report.filedOffline = Your report about {username} has been recorded. No staff are online right now.
+commands.sirenscommands.report.cooldown = You can report again in {duration}.
+commands.sirenscommands.report.self = You cannot report yourself.
+commands.sirenscommands.report.empty = Say what they did.
+commands.sirenscommands.report.failed = That could not be sent.
+
+commands.sirenscommands.staff.desc = See which staff are online.
+commands.sirenscommands.staff.header = {count, number} staff online, {available, number} available
+commands.sirenscommands.staff.entry = {username}
+commands.sirenscommands.staff.entryAfk = {username} [afk]
+commands.sirenscommands.staff.nobody = No staff are online right now.
+
+
+# === builder movement ===
+
+commands.sirenscommands.jump.desc = Teleport to the block you are looking at.
+commands.sirenscommands.jump.jumped = Jumped to {position}.
+commands.sirenscommands.jump.noTarget = Nothing in range to jump to.
+commands.sirenscommands.jump.failed = That could not be done.
+
+commands.sirenscommands.thru.desc = Step through the wall in front of you.
+commands.sirenscommands.thru.passed = Stepped through.
+commands.sirenscommands.thru.noOpening = No opening within range.
+commands.sirenscommands.thru.failed = That could not be done.
+
+commands.sirenscommands.tphere.desc = Teleport a player to you.
+commands.sirenscommands.tphere.player.desc = Who to summon.
+commands.sirenscommands.tphere.summoned = Summoned {username}.
+commands.sirenscommands.tphere.summonedYou = {username} summoned you.
+commands.sirenscommands.tphere.self = You are already where you are.
+commands.sirenscommands.tphere.failed = That could not be done.
+
+
+# === items and inventory ===
+
+commands.sirenscommands.repair.desc = Restore the item you are holding to full durability.
+commands.sirenscommands.repair.all.desc = Restore everything you are carrying.
+commands.sirenscommands.repair.repaired = Repaired.
+commands.sirenscommands.repair.repairedAll = Repaired {count, number} items.
+commands.sirenscommands.repair.notDamaged = That is not damaged.
+commands.sirenscommands.repair.nothingDamaged = Nothing you are carrying is damaged.
+commands.sirenscommands.repair.empty = You are not holding anything.
+commands.sirenscommands.repair.failed = That could not be repaired.
+
+commands.sirenscommands.god.desc = Make a player invulnerable, and keep them that way.
+commands.sirenscommands.god.on = God mode is on for {username}.
+commands.sirenscommands.god.off = God mode is off for {username}.
+commands.sirenscommands.god.onSelf = God mode has been turned on for you.
+commands.sirenscommands.god.offSelf = God mode has been turned off for you.
+commands.sirenscommands.god.failed = That could not be done.
+
+commands.sirenscommands.trash.desc = Open a container that throws away whatever you leave in it.
+commands.sirenscommands.trash.opened = Anything left in here is gone when you close it.
+commands.sirenscommands.trash.busy = Close what you have open first.
+commands.sirenscommands.trash.failed = That could not be opened.
+
+commands.sirenscommands.condense.desc = Merge partial stacks in your storage.
+commands.sirenscommands.condense.sort.desc = Merge and alphabetize your storage.
+commands.sirenscommands.condense.condensed = Tidied your storage: {before, number} slots into {after, number}.
+commands.sirenscommands.condense.sorted = Sorted your storage: {before, number} slots into {after, number}.
+commands.sirenscommands.condense.nothing = Your storage is empty.
+commands.sirenscommands.condense.failed = Your storage could not be read.
+
+commands.sirenscommands.sortinv.desc = Merge and alphabetize your storage.
+
+# === macroCommands ===
+
+macroCommands.sirenscommands.day = Set the time to morning (hour 7).
+macroCommands.sirenscommands.night = Set the time to night (hour 21).
+macroCommands.sirenscommands.dawn = Set the time to dawn, adjusted for the season's daylight.
+macroCommands.sirenscommands.midday = Set the time to midday, when the sun is directly overhead.
+macroCommands.sirenscommands.dusk = Set the time to dusk, adjusted for the season's daylight.
+macroCommands.sirenscommands.midnight = Set the time to midnight.
 macroCommands.sirenscommands.gma = Set a player to Adventure mode.
 macroCommands.sirenscommands.gma.param0 = The username of a player to set into Adventure.
 macroCommands.sirenscommands.gmc = Set a player to Creative mode.
 macroCommands.sirenscommands.gmc.param0 = The username of a player to set into Creative.
-macroCommands.sirenscommands.night = Sets the time of day (aka night) in the world to 21.
-macroCommands.sirenscommands.die = Kills the player (aliases to /kill).
-macroCommands.sirenscommands.top = Teleports player to highest surface (runs tp top but shorter bindings).
+macroCommands.sirenscommands.die = Kill yourself (aliases to /kill).
+macroCommands.sirenscommands.top = Teleport to the highest surface above you (runs tp top, with shorter bindings).
 
 
 # === updateChecker ===

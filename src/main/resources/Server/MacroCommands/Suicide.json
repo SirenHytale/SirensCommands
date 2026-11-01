@@ -1,7 +1,8 @@
 {
-  "Name": "sucide",
+  "Name": "suicide",
   "Description": "server.macroCommands.sirenscommands.die",
   "Aliases": [
+    "sucide",
     "die"
   ],
   "Commands": [

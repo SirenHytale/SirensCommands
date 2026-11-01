@@ -1,0 +1,11 @@
+{
+  "Name": "dawn",
+  "Description": "server.macroCommands.sirenscommands.dawn",
+  "PermissionGroup": "hytale:WorldEditor",
+  "Commands": [
+    "time Dawn"
+  ],
+  "Aliases": [
+    "sunrise"
+  ]
+}

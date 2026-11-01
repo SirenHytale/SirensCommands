@@ -1,0 +1,21 @@
+<span style="color: #2dc26b;"><strong>Siren's Commands v1.2.0</strong></span>
+
+<span style="color: #bfedd2;">A compatibility and permissions release. No new commands, but if you run homes, nicknames, kits, or the inventory-tidy commands open to every player right now, check your permission groups after updating.</span>
+
+<span style="color: #169179;">===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===</span>
+
+<span style="color: #2dc26b;"><strong>Changed</strong>:</span>
+
+<span style="color: #bfedd2;">Now targets Hytale server <strong>0.6.0-pre.13.1</strong>, up from 0.5.x. If you are still running a 0.5.x server, stay on v1.1.0 until you update.</span>
+<span style="color: #bfedd2;"><strong>Homes</strong> (<em>/sethome</em>, <em>/home</em>, <em>/homes</em>, <em>/delhome</em>), <strong>nicknames</strong> (<em>/nick</em>, <em>/realname</em>), <strong>/kit</strong>, and the <strong>inventory-tidy commands</strong> (<em>/condense</em>, <em>/sortinv</em>, <em>/trash</em>) are now staff-gated instead of open to every player. See the README's Commands list for which entries moved.</span>
+<span style="color: #bfedd2;">Every command in the mod now declares its own dedicated permission node (<strong>sirenscommands.&lt;command&gt;</strong>), so any one of them can be granted or revoked on its own instead of only through its whole rank.</span>
+
+<span style="color: #2dc26b;"><strong>Under the hood</strong>:</span>
+
+<span style="color: #bfedd2;">Built against the new server API with zero code changes needed for the version jump itself &mdash; the whole command set carried over unchanged.</span>
+<span style="color: #bfedd2;">Built with JDK 26.</span>
+<span style="color: #bfedd2;">Safer jar deployment: rebuilding while a server has the old jar open now deletes it before copying the new one in, instead of overwriting it in place. Overwriting a jar a running server has open can leave it half old, half new and throwing <em>NoClassDefFoundError</em> on classes it hadn't loaded yet; deleting first means the running server keeps its own consistent copy until you restart it.</span>
+
+<span style="color: #169179;">===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===</span>
+
+<span style="color: #bfedd2;">Requires Hytale server <strong>0.6.0-pre.13.1</strong> or later. Drop the jar in <strong>/mods</strong> and restart.</span>

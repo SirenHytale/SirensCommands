@@ -1,0 +1,119 @@
+<span style="color: #2dc26b;"><strong>Siren's Commands v1.1.0</strong></span>
+
+<span style="color: #bfedd2;">The big one. Siren's Commands went from <strong>9 commands to 67</strong>, and picked up a config file, saved player data and a real permission surface along the way.</span>
+
+<span style="color: #169179;">===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===</span>
+
+## <span style="color: #2dc26b;"><strong>Private messaging</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+<span style="color: #bfedd2;">Hytale has no player-to-player messaging at all. Now it does.</span>
+
+*   <span style="color: #bfedd2;"><strong>/msg</strong>, /tell, /whisper, /w, /pm &lt;player&gt; &lt;message&gt;</span>
+*   <span style="color: #bfedd2;"><strong>/reply</strong>, /r &lt;message&gt; &mdash; answers whoever last wrote to you</span>
+*   <span style="color: #bfedd2;"><strong>/msgtoggle</strong> &mdash; refuse messages entirely</span>
+*   <span style="color: #bfedd2;"><strong>/socialspy</strong> &mdash; staff can watch every message sent</span>
+*   <span style="color: #bfedd2;">Works across worlds. Tells you when the person you wrote to is away.</span>
+
+## <span style="color: #2dc26b;"><strong>Mail</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/mail send</strong> &lt;player&gt; &lt;message&gt; &mdash; write to anyone who has ever played here, online or not</span>
+*   <span style="color: #bfedd2;"><strong>/mail</strong>, <strong>/mail read</strong>, <strong>/mail clear</strong></span>
+*   <span style="color: #bfedd2;">Unread letters are announced when you log in</span>
+
+## <span style="color: #2dc26b;"><strong>Ignoring</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/ignore</strong>, <strong>/unignore</strong> &lt;player&gt;, <strong>/ignorelist</strong></span>
+*   <span style="color: #bfedd2;">Covers public chat as well as private messages</span>
+*   <span style="color: #bfedd2;">Stored by account, so renaming does not shake an ignore off</span>
+
+## <span style="color: #2dc26b;"><strong>Teleport requests</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+<span style="color: #bfedd2;">Vanilla /tp is instant and staff-only, so ordinary players had no way to meet up.</span>
+
+*   <span style="color: #bfedd2;"><strong>/tpa</strong>, <strong>/tpahere</strong> &lt;player&gt; &mdash; ask to travel, or ask them to come</span>
+*   <span style="color: #bfedd2;"><strong>/tpaccept</strong>, <strong>/tpdeny</strong>, <strong>/tpcancel</strong></span>
+*   <span style="color: #bfedd2;">Requests expire and tell both sides when they do</span>
+*   <span style="color: #bfedd2;">Optional warmup (off by default) that cancels if you move or take damage</span>
+
+## <span style="color: #2dc26b;"><strong>Homes</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/sethome</strong> &lt;name&gt;, <strong>/home</strong> &lt;name&gt;, <strong>/homes</strong>, <strong>/delhome</strong> &lt;name&gt;</span>
+*   <span style="color: #bfedd2;">Also <strong>/home list</strong> and <strong>/home delete</strong> &lt;name&gt;</span>
+*   <span style="color: #bfedd2;">Per-rank limits through <strong>sirenscommands.homes.N</strong>, default 3</span>
+
+## <span style="color: #2dc26b;"><strong>Nicknames</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/nick</strong> &lt;name&gt;, <strong>/nick reset</strong>, <strong>/realname</strong> &lt;nickname&gt;</span>
+*   <span style="color: #bfedd2;">Color codes behind their own permission; nicknames are unique so nobody can impersonate</span>
+*   <span style="color: #bfedd2;">Shows up in vanilla /who too</span>
+
+## <span style="color: #2dc26b;"><strong>Chat moderation</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+<span style="color: #bfedd2;">Vanilla /mute is voice only. There was nothing for text chat.</span>
+
+*   <span style="color: #bfedd2;"><strong>/mute</strong>, <strong>/unmute</strong> &lt;player&gt; &mdash; works on offline players too</span>
+*   <span style="color: #bfedd2;"><strong>/mutechat</strong> &mdash; lock chat for everyone but staff</span>
+*   <span style="color: #bfedd2;"><strong>/slowchat</strong> &lt;seconds&gt; &mdash; require a gap between messages</span>
+*   <span style="color: #bfedd2;"><strong>/lockdown</strong> &mdash; refuse new connections from anyone but staff</span>
+*   <span style="color: #bfedd2;">All four survive a restart</span>
+
+## <span style="color: #2dc26b;"><strong>Staff tools</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/helpop</strong> &lt;message&gt; &mdash; ask the online staff for help</span>
+*   <span style="color: #bfedd2;"><strong>/report</strong> &lt;player&gt; &lt;reason&gt; &mdash; both rate limited, and honest when nobody is on</span>
+*   <span style="color: #bfedd2;"><strong>/staff</strong> &mdash; who is on, and who is actually at their keyboard</span>
+*   <span style="color: #bfedd2;"><strong>/broadcast</strong>, /bc &mdash; announce with a server prefix instead of your name</span>
+
+## <span style="color: #2dc26b;"><strong>Player history and AFK</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/playtime</strong>, <strong>/seen</strong>, <strong>/firstjoin</strong> &lt;player&gt; &mdash; works for offline players</span>
+*   <span style="color: #bfedd2;"><strong>/whois</strong> &lt;player&gt; &mdash; uuid, world, position, group, ping, playtime and first join in one card</span>
+*   <span style="color: #bfedd2;"><strong>/afk</strong> &lt;reason&gt; &mdash; plus an automatic idle timer and an optional idle kick</span>
+*   <span style="color: #bfedd2;"><strong>/near</strong> &lt;radius&gt; &mdash; who is close by, sorted by distance</span>
+*   <span style="color: #bfedd2;"><strong>/mods</strong> &mdash; what is loaded, with versions</span>
+
+## <span style="color: #2dc26b;"><strong>Movement</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/rtp</strong>, /wild &mdash; random teleport that avoids water, lava and empty void</span>
+*   <span style="color: #bfedd2;"><strong>/jump</strong>, <strong>/thru</strong> &mdash; leap to what you are looking at, or step through it</span>
+*   <span style="color: #bfedd2;"><strong>/tphere</strong>, <strong>/tpall</strong>, <strong>/tpworld</strong> &lt;world&gt;</span>
+
+## <span style="color: #2dc26b;"><strong>Server pages and kits</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/motd</strong> and <strong>/rules</strong> &mdash; config-driven, and the MOTD shows on join</span>
+*   <span style="color: #bfedd2;"><strong>/kit</strong> &lt;name&gt;, <strong>/kit list</strong> &mdash; kits with per-kit permissions and cooldowns</span>
+
+## <span style="color: #2dc26b;"><strong>Items, world and upkeep</strong> <span style="color: #bfedd2;">(new)</span></span>
+
+*   <span style="color: #bfedd2;"><strong>/heal</strong> &lt;player&gt; &mdash; restores Health, Stamina, Mana and Oxygen, and can target others</span>
+*   <span style="color: #bfedd2;"><strong>/repair</strong>, <strong>/repair all</strong> &mdash; restore durability</span>
+*   <span style="color: #bfedd2;"><strong>/god</strong> &lt;player&gt; &mdash; invulnerability that survives a relog</span>
+*   <span style="color: #bfedd2;"><strong>/trash</strong> &mdash; a disposal container</span>
+*   <span style="color: #bfedd2;"><strong>/condense</strong>, <strong>/sortinv</strong> &mdash; merge and alphabetize your storage</span>
+*   <span style="color: #bfedd2;"><strong>/clearinv</strong>, /ci &mdash; asks twice before emptying anything</span>
+*   <span style="color: #bfedd2;"><strong>/sun</strong>, <strong>/rain</strong>, <strong>/storm</strong> &mdash; weather, with configurable zone assets</span>
+*   <span style="color: #bfedd2;"><strong>/dawn</strong>, <strong>/midday</strong>, <strong>/dusk</strong>, <strong>/midnight</strong> &mdash; precise times that follow the season's daylight</span>
+
+<span style="color: #169179;">===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===</span>
+
+## <span style="color: #2dc26b;"><strong>Changed</strong>:</span>
+
+*   <span style="color: #bfedd2;"><strong>/back</strong> now returns you to <strong>where you died</strong>. It used to be a shortcut over vanilla <em>/tp back</em>, which walks a general teleport history that a death never enters &mdash; so the one place you most wanted to get back to was the one place it could not take you. Vanilla <em>/tp back</em> still works exactly as before.</span>
+*   <span style="color: #bfedd2;"><strong>/suicide</strong> is now spelled correctly. <em>/sucide</em> and <em>/die</em> both still work.</span>
+*   <span style="color: #bfedd2;"><strong>/list</strong> and <strong>/players</strong> now show a player count and mark who is away.</span>
+*   <span style="color: #bfedd2;"><strong>/scmds</strong> is now grouped &mdash; run it bare for the groups, or <em>/scmds homes</em> to open one. Sixty-seven commands do not fit in a chat window.</span>
+
+## <span style="color: #2dc26b;"><strong>Fixed</strong>:</span>
+
+*   <span style="color: #bfedd2;"><strong>/top</strong>'s description key had a stray trailing dot and never resolved, so the command showed a raw key instead of its help text.</span>
+
+## <span style="color: #2dc26b;"><strong>Under the hood</strong>:</span>
+
+*   <span style="color: #bfedd2;">A <strong>Config.json</strong> now writes itself on first boot with every setting at its default &mdash; teleport timing, home limits, AFK behavior, random-teleport range, MOTD, rules and kits.</span>
+*   <span style="color: #bfedd2;">Homes, mail, nicknames, ignores, mutes, god mode and playtime all persist across restarts.</span>
+*   <span style="color: #bfedd2;">Messaging and teleports are world-safe, so nothing breaks on a multi-world server.</span>
+*   <span style="color: #bfedd2;">Every command is fully localized, and the whole set is English-ready for translation.</span>
+
+<span style="color: #169179;">===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===</span>
+
+<span style="color: #bfedd2;">Requires Hytale server <strong>0.5.x</strong>. Drop the jar in <strong>/mods</strong> and restart &mdash; there is nothing to configure to get started.</span>
