@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.world.events.AllWorldsLoadedEvent;
+import com.hypixel.hytale.server.core.universe.world.events.StartWorldEvent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.Config;
 import plugin.siren.ECS.Components.SirenPlayerComponent;
@@ -17,6 +18,7 @@ import plugin.siren.ECS.Systems.SirenActivitySystem;
 import plugin.siren.ECS.Systems.SirenDeathSystem;
 import plugin.siren.ECS.Systems.SirenWarmupDamageSystem;
 import plugin.siren.Events.AllWorldsLoadedEventSC;
+import plugin.siren.Events.StartWorldEventSC;
 import plugin.siren.Events.PlayerChatEventSC;
 import plugin.siren.Events.PlayerDisconnectEventSC;
 import plugin.siren.Events.PlayerSetupConnectEventSC;
@@ -28,10 +30,13 @@ import plugin.siren.Utils.Data.ModerationData;
 import plugin.siren.Utils.Data.PlayerIndexData;
 import plugin.siren.Utils.MailManager;
 import plugin.siren.Utils.HStats;
+import plugin.siren.Utils.ModScheduler;
 import plugin.siren.Utils.PlayerIndex;
 import plugin.siren.Commands.PlayersCmd;
 import plugin.siren.Commands.SirensCmdListCmd;
 import plugin.siren.Commands.Admin.BroadcastCmd;
+import plugin.siren.Commands.Admin.BroadcastTitleCmd;
+import plugin.siren.Commands.Admin.WorldPresetCmd;
 import plugin.siren.Commands.Admin.KitCmd;
 import plugin.siren.Commands.Admin.MotdCmd;
 import plugin.siren.Commands.Admin.RulesCmd;
@@ -43,6 +48,7 @@ import plugin.siren.Commands.Home.SetHomeCmd;
 import plugin.siren.Commands.Info.FirstJoinCmd;
 import plugin.siren.Commands.Info.ModsCmd;
 import plugin.siren.Commands.Info.PlaytimeCmd;
+import plugin.siren.Commands.Info.SeasonCmd;
 import plugin.siren.Commands.Info.SeenCmd;
 import plugin.siren.Commands.Info.WhoisCmd;
 import plugin.siren.Commands.Mail.MailCmd;
@@ -103,6 +109,7 @@ public class SirensCommands extends JavaPlugin {
     private final Config<MailboxData> mailboxes;
     @Nonnull
     private final Config<ModerationData> moderation;
+    private HStats hStats;
 
     public SirensCommands(@Nonnull JavaPluginInit init){
         super(init);
@@ -116,7 +123,10 @@ public class SirensCommands extends JavaPlugin {
         this.mailboxes = this.withConfig("Data/Mailboxes", MailboxData.CODEC);
         this.moderation = this.withConfig("Data/Moderation", ModerationData.CODEC);
 
-        new HStats("56a8c866-7826-4eab-a0ac-116491f4fc60", getVersion());
+        // HStats schedules on ModScheduler (Server API 0.8 has no HytaleServer.SCHEDULED_EXECUTOR); open it first so a
+        // reload after shutdown() can schedule again.
+        ModScheduler.open();
+        this.hStats = new HStats("56a8c866-7826-4eab-a0ac-116491f4fc60", getVersion());
     }
 
     @Override
@@ -155,6 +165,15 @@ public class SirensCommands extends JavaPlugin {
             LOGGER.atInfo().log("Registered Player Setup Connect Event.");
         }else{
             LOGGER.atSevere().log("Failed to register Player Setup Connect Event.");
+        }
+
+        // A world that was unloaded when a lockdown was lifted gets its
+        // settings back when it next starts.
+        EventRegistration<String, StartWorldEvent> startWorldEventRegistration = this.getEventRegistry().registerGlobal(StartWorldEvent.class, StartWorldEventSC::onStartWorld);
+        if(startWorldEventRegistration != null && startWorldEventRegistration.isRegistered()) {
+            LOGGER.atInfo().log("Registered Start World Event.");
+        }else{
+            LOGGER.atSevere().log("Failed to register Start World Event.");
         }
 
         EventRegistration<Void, AllWorldsLoadedEvent> allWorldsLoadedEventRegistration = this.getEventRegistry().registerGlobal(AllWorldsLoadedEvent.class, AllWorldsLoadedEventSC::onAllWorldsLoaded);
@@ -241,6 +260,7 @@ public class SirensCommands extends JavaPlugin {
 
         // Who has played here
         registry.registerCommand(new PlaytimeCmd());
+        registry.registerCommand(new SeasonCmd());
         registry.registerCommand(new SeenCmd());
         registry.registerCommand(new FirstJoinCmd());
         registry.registerCommand(new WhoisCmd());
@@ -273,6 +293,7 @@ public class SirensCommands extends JavaPlugin {
 
         // Server voice
         registry.registerCommand(new BroadcastCmd());
+        registry.registerCommand(new BroadcastTitleCmd());
         registry.registerCommand(new MotdCmd());
         registry.registerCommand(new RulesCmd());
         registry.registerCommand(new KitCmd());
@@ -285,6 +306,7 @@ public class SirensCommands extends JavaPlugin {
         registry.registerCommand(new MuteChatCmd());
         registry.registerCommand(new SlowChatCmd());
         registry.registerCommand(new LockdownCmd());
+        registry.registerCommand(new WorldPresetCmd());
     }
 
     @Override
@@ -297,6 +319,13 @@ public class SirensCommands extends JavaPlugin {
         // otherwise be lost on a clean stop, which is the one case where losing
         // it is entirely avoidable.
         PlayerIndex.persist(true);
+
+        if(this.hStats != null){
+            this.hStats.close();
+        }
+        AllWorldsLoadedEventSC.reset();
+        // Last: drops the pending metrics and update-check tasks and ends the mod's timer thread.
+        ModScheduler.shutdown();
 
         LOGGER.atInfo().log("Version " + getVersion() + " of Siren's Commands has successfully shutdown.");
         LOGGER.atInfo().log("===---==---==---==---==---==---==---==---==---==---===");

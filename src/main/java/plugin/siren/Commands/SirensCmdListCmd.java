@@ -78,19 +78,23 @@ public class SirensCmdListCmd extends CommandBase {
                     "/nick <name>, /nick reset : Change the name you appear under (staff)",
                     "/realname <nickname> : Find out who is behind a nickname (staff)",
                     "/staff : See which staff are online",
-                    "/mods : What is loaded on this server"
+                    "/mods : What is loaded on this server",
+                    "/season : Which festive looks are showing, and until when"
             }),
             new Section("server", "server.commands.sirenscommands.list.server", new String[]{
                     "/motd : The message of the day",
-                    "/rules : The server rules",
+                    "/rules : The server rules, with an Accept button",
                     "/kit <name>, /kit list : Claim a kit (staff)",
                     "/helpop <message> : Ask staff for help",
                     "/report <player> <reason> : Report a player",
                     "/broadcast, /bc <message> : Announce to everyone (staff)",
+                    "/bctitle <title> | <subtitle> : Announce across everyone's screen (staff)",
                     "/mute, /unmute <player> : Silence one player (staff)",
                     "/mutechat : Lock chat for everyone (staff)",
                     "/slowchat <seconds> : Require a gap between messages (staff)",
-                    "/lockdown : Refuse new connections (admin)"
+                    "/lockdown, /maintenance : Refuse new connections (admin)",
+                    "/worldpreset <preset> <world> : Apply a set of world settings (admin)",
+                    "/season on, /season off : Festive looks in this world (admin)"
             }),
             new Section("world", "server.commands.sirenscommands.list.world", new String[]{
                     "/day, /night : Set the time of day",

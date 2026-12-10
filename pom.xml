@@ -6,7 +6,7 @@
 
     <groupId>plugin.siren</groupId>
     <artifactId>SirensCommands</artifactId>
-    <version>1.3.0</version>
+    <version>1.4.0</version>
 
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
@@ -45,25 +45,49 @@
                                     deleting both up front would, on a lock, abort with the
                                     other destination already emptied.
                                 -->
+                                <!--
+                                    Both destinations resolve on macOS and Windows alike: the test server sits
+                                    beside this module in the workspace, and the client's mods folder is under the
+                                    user's home. 1.4.0 targets the Hytale 0.8 pre-release (Update 8), which both
+                                    launchers keep in the pre-release patchline's own folder, data/pre-release/Mods.
+                                    Switch back to UserData/Mods once 0.8.0 reaches the release patchline.
+                                -->
                                 <property name="sirenscommands.serverMods"
-                                          value="C:\Users\Froggy\Documents\.HytaleMods\.hytale-server\Server\mods"/>
-                                <property name="sirenscommands.userMods"
-                                          value="C:\Users\Froggy\AppData\Roaming\Hytale\data\pre-release\Mods"/>
+                                          location="${project.basedir}/../.hytale-server/Server/mods"/>
+                                <condition property="sirenscommands.userMods"
+                                           value="${user.home}/Library/Application Support/Hytale/data/pre-release/Mods"
+                                           else="${user.home}/AppData/Roaming/Hytale/data/pre-release/Mods">
+                                    <os family="mac"/>
+                                </condition>
 
-                                <delete file="${sirenscommands.serverMods}\${project.build.finalName}.jar"
+                                <!--
+                                    Sweep every OTHER SirensCommands-*.jar (a superseded version) out of
+                                    each destination first - best-effort, since a locked old jar must never
+                                    block deploying the current one. Without this the server loads two
+                                    copies after a version bump.
+                                -->
+                                <delete failonerror="false">
+                                    <fileset dir="${sirenscommands.serverMods}" includes="SirensCommands-*.jar"
+                                             excludes="${project.build.finalName}.jar"/>
+                                </delete>
+                                <delete file="${sirenscommands.serverMods}/${project.build.finalName}.jar"
                                         failonerror="false"/>
-                                <available file="${sirenscommands.serverMods}\${project.build.finalName}.jar"
+                                <available file="${sirenscommands.serverMods}/${project.build.finalName}.jar"
                                            property="sirenscommands.serverJarLocked"/>
                                 <fail message="Could not replace ${project.build.finalName}.jar - it is locked. Stop the Hytale server, then build again."
                                       if="sirenscommands.serverJarLocked"/>
                                 <copy file="${project.build.directory}/${project.build.finalName}.jar"
                                       todir="${sirenscommands.serverMods}"/>
 
-                                <delete file="${sirenscommands.userMods}\${project.build.finalName}.jar"
+                                <delete failonerror="false">
+                                    <fileset dir="${sirenscommands.userMods}" includes="SirensCommands-*.jar"
+                                             excludes="${project.build.finalName}.jar"/>
+                                </delete>
+                                <delete file="${sirenscommands.userMods}/${project.build.finalName}.jar"
                                         failonerror="false"/>
-                                <available file="${sirenscommands.userMods}\${project.build.finalName}.jar"
+                                <available file="${sirenscommands.userMods}/${project.build.finalName}.jar"
                                            property="sirenscommands.userJarLocked"/>
-                                <fail message="Could not replace ${project.build.finalName}.jar in the user mods folder - it is locked. Close the Hytale client, then build again."
+                                <fail message="Could not replace ${project.build.finalName}.jar in the pre-release client's mods folder - it is locked. Close the Hytale client, then build again."
                                       if="sirenscommands.userJarLocked"/>
                                 <copy file="${project.build.directory}/${project.build.finalName}.jar"
                                       todir="${sirenscommands.userMods}"/>
@@ -90,7 +114,7 @@
         <dependency>
             <groupId>com.hypixel.hytale</groupId>
             <artifactId>Server</artifactId>
-            <version>0.7.0-pre.5.1</version>
+            <version>0.8.0-pre.8</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

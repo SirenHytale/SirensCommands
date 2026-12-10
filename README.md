@@ -64,19 +64,23 @@ Version 1.1.0
 *   <span style="color: #bfedd2;">/realname &lt;nickname&gt; : Find out who is behind a nickname (staff)</span>
 *   <span style="color: #bfedd2;">/staff : See which staff are online, and who is away</span>
 *   <span style="color: #bfedd2;">/mods : What is loaded on this server, with versions</span>
+*   <span style="color: #bfedd2;">/season : Which festive looks are showing today, until when, and what comes next</span>
 
 ### <span style="color: #2dc26b;">Server</span>
 
 *   <span style="color: #bfedd2;">/motd : The message of the day</span>
-*   <span style="color: #bfedd2;">/rules : The server rules</span>
+*   <span style="color: #bfedd2;">/rules : The server rules, on a page with an Accept button</span>
 *   <span style="color: #bfedd2;">/kit &lt;name&gt;, /kit list : Claim a kit (staff)</span>
 *   <span style="color: #bfedd2;">/helpop &lt;message&gt; : Ask the online staff for help</span>
 *   <span style="color: #bfedd2;">/report &lt;player&gt; &lt;reason&gt; : Report a player to staff</span>
 *   <span style="color: #bfedd2;">/broadcast, /bc &lt;message&gt; : Announce to everyone (staff)</span>
+*   <span style="color: #bfedd2;">/bctitle &lt;title&gt; | &lt;subtitle&gt; : Announce across everyone's screen (staff)</span>
 *   <span style="color: #bfedd2;">/mute, /unmute &lt;player&gt; : Silence one player in chat (staff)</span>
 *   <span style="color: #bfedd2;">/mutechat : Lock chat for everyone (staff)</span>
 *   <span style="color: #bfedd2;">/slowchat &lt;seconds&gt; : Require a gap between messages (staff)</span>
-*   <span style="color: #bfedd2;">/lockdown : Refuse new connections from anyone but staff (admin)</span>
+*   <span style="color: #bfedd2;">/lockdown, /maintenance : Refuse new connections from anyone but staff, optionally applying a world preset (admin)</span>
+*   <span style="color: #bfedd2;">/worldpreset, /worldpreset &lt;preset&gt;, /worldpreset &lt;preset&gt; &lt;world&gt; : List or apply a named set of world settings (admin)</span>
+*   <span style="color: #bfedd2;">/season on, /season off : Festive looks on or off in this world (admin)</span>
 
 ### <span style="color: #2dc26b;">World and upkeep</span>
 
@@ -96,7 +100,7 @@ Version 1.1.0
 
 ## <span style="color: #2dc26b;"><strong>Configuration</strong>:</span>
 
-<span style="color: #bfedd2;">A <strong>Config.json</strong> is written into the plugin's data folder on first boot, holding every setting at its default. Teleport request expiry and warmup, home limits, AFK timing and the optional idle kick, random-teleport radius and cooldown, the message of the day, the rules, and your kits all live there.</span>
+<span style="color: #bfedd2;">A <strong>Config.json</strong> is written into the plugin's data folder on first boot, holding every setting at its default. Teleport request expiry and warmup, home limits, AFK timing and the optional idle kick, random-teleport radius and cooldown, the message of the day, the rules and their version, on-screen announcement timing, world presets, and your kits all live there.</span>
 
 <span style="color: #bfedd2;">Weather assets in Hytale are zone-named, so <strong>/sun</strong>, <strong>/rain</strong> and <strong>/storm</strong> point at configurable asset ids (Zone1 by default). A server built in another zone retargets them in the config.</span>
 
@@ -117,6 +121,7 @@ Version 1.1.0
 *   <span style="color: #bfedd2;"><strong>sirenscommands.msg.bypass</strong> : Messages a player who has messages off</span>
 *   <span style="color: #bfedd2;"><strong>sirenscommands.afk.exempt</strong> : Never idle-kicked</span>
 *   <span style="color: #bfedd2;"><strong>sirenscommands.rtp.nocooldown</strong> : No /rtp cooldown</span>
+*   <span style="color: #bfedd2;"><strong>sirenscommands.season.toggle</strong> : May use /season on and /season off (only Admin has it by default)</span>
 *   <span style="color: #bfedd2;"><strong>sirenscommands.admin</strong> : Told in game, on join, when a newer release of this mod exists</span>
 
 <span style="color: #169179;">===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===--===</span>

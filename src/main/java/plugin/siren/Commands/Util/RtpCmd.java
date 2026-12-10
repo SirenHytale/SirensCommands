@@ -24,13 +24,15 @@ import plugin.siren.Utils.Text;
 
 import javax.annotation.Nonnull;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Drops you somewhere random and survivable in your current world.
  *
  * <p>Finding "survivable" is the whole job. A candidate column has to be
- * loaded before its height can be read, so each attempt loads its chunk
+ * loaded before its height can be read, and (engine 0.8) the sections at its
+ * surface before its fluids can be, so each attempt loads both
  * asynchronously and then continues back on the world thread; a column that is
  * empty (no terrain generated) or whose surface block is under fluid is
  * rejected and the next candidate is tried, up to a configured attempt
@@ -130,24 +132,41 @@ public class RtpCmd extends AbstractPlayerCommand {
                 return;
             }
 
-            int height = landingHeight(world, columnRef, x, z);
-            if(height == NOT_LANDABLE){
+            int top = surfaceHeight(world, columnRef, x, z);
+            if(top == NOT_LANDABLE){
                 attempt(context, ref, playerRef, world, uuid, remaining - 1);
                 return;
             }
 
-            // Half a block in on both axes so the player lands in the middle of
-            // the column rather than on its corner seam.
-            TeleportUtil.teleportToPosition(ref, world, null,
-                    new Vector3d(x + 0.5, height + 1.0, z + 0.5),
-                    Rotation3f.NaN,
-                    "Siren rtp");
+            // Engine 0.8: the column load above brought the heightmap but no
+            // block sections. The fluid check reads the surface block and the
+            // one above it, so load their sections first - an unloaded section
+            // reads as "no fluid", which would land the player in a lake or in
+            // lava. The continuation runs back on the world thread.
+            loadSurfaceSections(world, x, top, z).thenAcceptAsync(ignored -> {
+                if(!ref.isValid()){
+                    return;
+                }
 
-            Cooldowns.set(COOLDOWN_KEY, uuid, config.getRtpCooldownSeconds());
+                int height = isDryLanding(world, x, top, z) ? top : NOT_LANDABLE;
+                if(height == NOT_LANDABLE){
+                    attempt(context, ref, playerRef, world, uuid, remaining - 1);
+                    return;
+                }
 
-            context.sendMessage(Message.translation("server.commands.sirenscommands.rtp.arrived")
-                    .param("position", Text.position(x, height + 1.0, z))
-                    .color(Text.SUCCESS));
+                // Half a block in on both axes so the player lands in the middle of
+                // the column rather than on its corner seam.
+                TeleportUtil.teleportToPosition(ref, world, null,
+                        new Vector3d(x + 0.5, height + 1.0, z + 0.5),
+                        Rotation3f.NaN,
+                        "Siren rtp");
+
+                Cooldowns.set(COOLDOWN_KEY, uuid, config.getRtpCooldownSeconds());
+
+                context.sendMessage(Message.translation("server.commands.sirenscommands.rtp.arrived")
+                        .param("position", Text.position(x, height + 1.0, z))
+                        .color(Text.SUCCESS));
+            }, world);
         }, world);
     }
 
@@ -155,44 +174,75 @@ public class RtpCmd extends AbstractPlayerCommand {
     private static final int NOT_LANDABLE = Integer.MIN_VALUE;
 
     /**
-     * Where in a column a player can be dropped, if anywhere.
+     * The column's surface height, if it has terrain at all.
      *
-     * <p>Engine 0.7.0 keeps the height on the column's {@link HeightmapColumn}
-     * and blocks and fluids on its sections, read here through the engine's own
-     * {@link SectionReader} (it loads nothing; the column was just loaded).</p>
+     * <p>Engine 0.7.0+ keeps the height on the column's {@link HeightmapColumn}
+     * (filled when the column loads or generates, so no section is needed).</p>
      *
      * @param columnRef The loaded column containing the position, or null if the load produced none.
-     * @param x         The world X of the column.
-     * @param z         The world Z of the column.
-     * @return the Y of the column's top block when the column has terrain and
-     *         its surface is not under a fluid, else {@link #NOT_LANDABLE}.
+     * @return the Y of the column's top block, or {@link #NOT_LANDABLE} for an
+     *         empty column (the void).
      */
-    private static int landingHeight(@Nonnull World world, Ref<ChunkStore> columnRef, int x, int z){
+    private static int surfaceHeight(@Nonnull World world, Ref<ChunkStore> columnRef, int x, int z){
         if(columnRef == null || !columnRef.isValid()){
             return NOT_LANDABLE;
         }
 
-        ChunkStore chunkStore = world.getChunkStore();
-        HeightmapColumn heightmap = chunkStore.getStore().getComponent(columnRef, HeightmapColumn.getComponentType());
+        HeightmapColumn heightmap = world.getChunkStore().getStore()
+                .getComponent(columnRef, HeightmapColumn.getComponentType());
         if(heightmap == null){
             return NOT_LANDABLE;
         }
 
-        int height = heightmap.getHeight(x, z);
-
         // An empty column reads as HeightmapColumn.NO_HEIGHT, which is what the
         // void reads as. No fixed world-height bound: since engine 0.7.0 a world
-        // can hold sections above and below the legacy 0-319 range, and the
-        // fluid reads below treat a missing section as empty.
-        if(height == HeightmapColumn.NO_HEIGHT){
-            return NOT_LANDABLE;
-        }
+        // can hold sections above and below the legacy 0-319 range.
+        int height = heightmap.getHeight(x, z);
+        return height == HeightmapColumn.NO_HEIGHT ? NOT_LANDABLE : height;
+    }
 
-        // A non-zero fluid level at the surface block means water or lava.
-        // Neither is a landing.
+    /**
+     * Loads (or generates) the section holding the surface block and the one
+     * holding the block above it - one section unless the surface sits on a
+     * section's top layer. A failed load completes normally; the residency
+     * check in {@link #isDryLanding} then refuses the spot.
+     */
+    @Nonnull
+    private static CompletableFuture<Void> loadSurfaceSections(@Nonnull World world, int x, int top, int z){
+        ChunkStore chunkStore = world.getChunkStore();
+        int chunkX = ChunkUtil.chunkCoordinate(x);
+        int chunkZ = ChunkUtil.chunkCoordinate(z);
+        int low = ChunkUtil.chunkCoordinate(top);
+        int high = ChunkUtil.chunkCoordinate(top + 1);
+
+        CompletableFuture<Ref<ChunkStore>> first = chunkStore.getChunkSectionReferenceAsync(chunkX, low, chunkZ)
+                .exceptionally(failed -> null);
+        if(high == low){
+            return first.thenApply(ignored -> null);
+        }
+        CompletableFuture<Ref<ChunkStore>> second = chunkStore.getChunkSectionReferenceAsync(chunkX, high, chunkZ)
+                .exceptionally(failed -> null);
+        return CompletableFuture.allOf(first, second);
+    }
+
+    /**
+     * Whether the surface block at {@code top} and the block above it are free
+     * of fluid, read through the engine's own {@link SectionReader}. A non-zero
+     * fluid level means water or lava; neither is a landing. A section that is
+     * still not in memory (and is one the world can hold) refuses the spot
+     * rather than reading as dry. World thread only.
+     */
+    private static boolean isDryLanding(@Nonnull World world, int x, int top, int z){
+        ChunkStore chunkStore = world.getChunkStore();
         SectionReader blocks = new SectionReader(chunkStore);
-        return blocks.getFluidLevel(x, height, z) == 0 && blocks.getFluidLevel(x, height + 1, z) == 0
-                ? height
-                : NOT_LANDABLE;
+        for(int y = top; y <= top + 1; y++){
+            boolean resident = blocks.hasStorageInMemory(x, y, z)
+                    || !chunkStore.canContainSection(ChunkUtil.chunkCoordinate(x),
+                            ChunkUtil.chunkCoordinate(y), ChunkUtil.chunkCoordinate(z));
+            if(!resident || blocks.getFluidLevel(x, y, z) != 0){
+                return false;
+            }
+        }
+        return true;
     }
 }

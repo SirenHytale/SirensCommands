@@ -111,6 +111,18 @@ public class SirensConfig {
                     (config, value) -> config.rulesLines = value == null ? new String[0] : value,
                     (config) -> config.rulesLines)
             .add()
+            .append(new KeyedCodec<Boolean>("Rules-Show-On-Join", Codec.BOOLEAN),
+                    (config, value) -> config.rulesShowOnJoin = value,
+                    (config) -> config.rulesShowOnJoin)
+            .add()
+            .append(new KeyedCodec<Integer>("Rules-Version", Codec.INTEGER),
+                    (config, value) -> config.rulesVersion = value,
+                    (config) -> config.rulesVersion)
+            .add()
+            .append(new KeyedCodec<Boolean>("Motd-Season-Line", Codec.BOOLEAN),
+                    (config, value) -> config.motdSeasonLine = value,
+                    (config) -> config.motdSeasonLine)
+            .add()
             // --- Kits ---
             .append(new KeyedCodec<Kit[]>("Kits", ArrayCodec.ofBuilderCodec(Kit.CODEC, Kit[]::new)),
                     (config, value) -> config.kits = value == null ? new Kit[0] : value,
@@ -120,6 +132,27 @@ public class SirensConfig {
             .append(new KeyedCodec<String>("Broadcast-Prefix", Codec.STRING),
                     (config, value) -> config.broadcastPrefix = value,
                     (config) -> config.broadcastPrefix)
+            .add()
+            .append(new KeyedCodec<Integer>("Broadcast-Title-Seconds", Codec.INTEGER),
+                    (config, value) -> config.broadcastTitleSeconds = value,
+                    (config) -> config.broadcastTitleSeconds)
+            .add()
+            .append(new KeyedCodec<Boolean>("Broadcast-Title-Major", Codec.BOOLEAN),
+                    (config, value) -> config.broadcastTitleMajor = value,
+                    (config) -> config.broadcastTitleMajor)
+            .add()
+            .append(new KeyedCodec<Boolean>("Broadcast-Title-Chat-Copy", Codec.BOOLEAN),
+                    (config, value) -> config.broadcastTitleChatCopy = value,
+                    (config) -> config.broadcastTitleChatCopy)
+            .add()
+            // --- World presets ---
+            .append(new KeyedCodec<WorldPreset[]>("World-Presets", ArrayCodec.ofBuilderCodec(WorldPreset.CODEC, WorldPreset[]::new)),
+                    (config, value) -> config.worldPresets = value == null ? new WorldPreset[0] : value,
+                    (config) -> config.worldPresets)
+            .add()
+            .append(new KeyedCodec<String>("Lockdown-World-Preset", Codec.STRING),
+                    (config, value) -> config.lockdownWorldPreset = value,
+                    (config) -> config.lockdownWorldPreset)
             .add()
             // --- Update checker ---
             .append(new KeyedCodec<Boolean>("New-Version-Message", Codec.BOOLEAN),
@@ -159,10 +192,26 @@ public class SirensConfig {
     private boolean motdShowOnJoin = true;
     private String[] motdLines = new String[0];
     private String[] rulesLines = new String[0];
+    // On by default: the page only appears when rules are actually written,
+    // and a server that wrote rules wants new players to see them.
+    private boolean rulesShowOnJoin = true;
+    // Raise it after editing the rules and everybody is asked to accept again.
+    private int rulesVersion = 1;
+    private boolean motdSeasonLine = true;
 
     private Kit[] kits = new Kit[0];
 
     private String broadcastPrefix = "[Broadcast]";
+    private int broadcastTitleSeconds = 5;
+    private boolean broadcastTitleMajor = false;
+    // On by default: a title fades, and a player who looked away should still
+    // be able to read what was announced.
+    private boolean broadcastTitleChatCopy = true;
+
+    private WorldPreset[] worldPresets = WorldPreset.defaults();
+    // Empty by default: /lockdown keeps its old meaning (no new joins) until an
+    // owner names a preset here.
+    private String lockdownWorldPreset = "";
 
     // On by default: the notice only ever reaches admins, and an outdated
     // moderation mod is worth a line of chat.
@@ -253,6 +302,40 @@ public class SirensConfig {
 
     public String[] getRulesLines(){
         return rulesLines == null ? new String[0] : rulesLines;
+    }
+
+    public boolean isRulesShowOnJoin(){
+        return rulesShowOnJoin;
+    }
+
+    /** @return the current rules version, never below 1. */
+    public int getRulesVersion(){
+        return Math.max(1, rulesVersion);
+    }
+
+    public boolean isMotdSeasonLine(){
+        return motdSeasonLine;
+    }
+
+    /** @return how long an on-screen announcement stays up, 1 to 30 seconds. */
+    public int getBroadcastTitleSeconds(){
+        return Math.min(30, Math.max(1, broadcastTitleSeconds));
+    }
+
+    public boolean isBroadcastTitleMajor(){
+        return broadcastTitleMajor;
+    }
+
+    public boolean isBroadcastTitleChatCopy(){
+        return broadcastTitleChatCopy;
+    }
+
+    public WorldPreset[] getWorldPresets(){
+        return worldPresets == null ? new WorldPreset[0] : worldPresets;
+    }
+
+    public String getLockdownWorldPreset(){
+        return lockdownWorldPreset == null ? "" : lockdownWorldPreset.strip();
     }
 
     public Kit[] getKits(){

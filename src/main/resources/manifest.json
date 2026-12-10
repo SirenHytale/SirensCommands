@@ -1,7 +1,7 @@
 {
   "Group": "Siren",
   "Name": "SirensCommands",
-  "Version": "1.3.0",
+  "Version": "1.4.0",
   "Description": "More useful commands to make your life more simple, mainly used to make my life more Simple - Siren",
   "Authors": [
     {
@@ -10,7 +10,7 @@
     }
   ],
   "Website": "https://mermaids.dev/sirens-commands/",
-  "ServerVersion": ">=0.7.0-pre.0 <0.8.0",
+  "ServerVersion": ">=0.8.0-pre.0 <0.9.0",
   "Dependencies": {},
   "OptionalDependencies": {},
   "LoadBefore": {},

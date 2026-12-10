@@ -247,6 +247,11 @@ commands.sirenscommands.broadcast.desc = Announce a message to everyone on the s
 commands.sirenscommands.broadcast.message.desc = What to announce.
 commands.sirenscommands.broadcast.empty = Write something to announce.
 
+commands.sirenscommands.bctitle.desc = Announce a message across everyone's screen. Put a | between the title and a smaller line under it.
+commands.sirenscommands.bctitle.message.desc = The title, then optionally | and a line under it.
+commands.sirenscommands.bctitle.empty = Write a title to announce.
+commands.sirenscommands.bctitle.sent = Shown on {count, plural, one {1 screen} other {{count, number} screens}}.
+
 commands.sirenscommands.motd.desc = See the server's message of the day.
 commands.sirenscommands.motd.header = Message of the day
 commands.sirenscommands.motd.empty = No message of the day has been set.
@@ -254,6 +259,24 @@ commands.sirenscommands.motd.empty = No message of the day has been set.
 commands.sirenscommands.rules.desc = See the server's rules.
 commands.sirenscommands.rules.header = Server rules
 commands.sirenscommands.rules.empty = No rules have been written down.
+
+commands.sirenscommands.season.desc = See which festive looks are showing today, and until when.
+commands.sirenscommands.season.toggle.desc = Turn festive looks on or off in the world you are in.
+commands.sirenscommands.season.state.desc = on or off
+commands.sirenscommands.season.header = Festive seasons
+commands.sirenscommands.season.none = No festive looks are installed on this server.
+commands.sirenscommands.season.override = Today is being treated as {date} (set with /model seasondate).
+commands.sirenscommands.season.worldOff = Festive looks are switched off in {world}.
+commands.sirenscommands.season.active = Now: {models} until {end}.
+commands.sirenscommands.season.quiet = No festive season right now.
+commands.sirenscommands.season.next = Next: {models}, {start} to {end} (in {days, number} days).
+commands.sirenscommands.season.nextOne = Next: {models}, {start} to {end} (tomorrow).
+commands.sirenscommands.season.join = Festive season: {models} are dressed up until {end}.
+commands.sirenscommands.season.joinMore = (+{count, number} more, see /season)
+commands.sirenscommands.season.badState = Use /season on or /season off.
+commands.sirenscommands.season.turnedOn = Festive looks are now on in {world}.
+commands.sirenscommands.season.turnedOff = Festive looks are now off in {world}.
+commands.sirenscommands.season.failed = Festive looks could not be switched in {world}. The server log has the details.
 
 commands.sirenscommands.kit.desc = Claim a kit, or see which ones you can claim.
 commands.sirenscommands.kit.claim.desc = Claim a kit by name.
@@ -365,6 +388,38 @@ commands.sirenscommands.lockdown.desc = Refuse new connections from anyone but s
 commands.sirenscommands.lockdown.on = The server is now closed to new players.
 commands.sirenscommands.lockdown.off = The server is open to new players again.
 commands.sirenscommands.lockdown.refused = This server is closed for maintenance. Try again shortly.
+commands.sirenscommands.lockdown.presetMissing = Lockdown-World-Preset names "{preset}", but there is no world preset with that name (or it sets nothing). Worlds were left as they are.
+commands.sirenscommands.lockdown.presetApplied = Applied the "{preset}" world preset to {count, plural, one {1 world} other {{count, number} worlds}}. Lifting the lockdown puts their settings back.
+commands.sirenscommands.lockdown.restored = Put back the world settings the lockdown changed in {count, plural, one {1 world} other {{count, number} worlds}}.
+commands.sirenscommands.lockdown.restoreLater = {count, plural, one {1 world is} other {{count, number} worlds are}} not loaded right now ({worlds}); their settings will be put back when they next start.
+
+commands.sirenscommands.worldpreset.desc = List the world presets.
+commands.sirenscommands.worldpreset.here.desc = Apply a world preset to the world you are in.
+commands.sirenscommands.worldpreset.there.desc = Apply a world preset to a named world.
+commands.sirenscommands.worldpreset.preset.desc = The preset's name.
+commands.sirenscommands.worldpreset.world.desc = The world to change.
+commands.sirenscommands.worldpreset.header = World presets
+commands.sirenscommands.worldpreset.none = No world presets are configured. Add some under World-Presets in the config.
+commands.sirenscommands.worldpreset.usage = Apply one with /worldpreset <preset>, or /worldpreset <preset> <world>.
+commands.sirenscommands.worldpreset.lockdownUses = /lockdown applies the "{preset}" preset.
+commands.sirenscommands.worldpreset.unknown = There is no world preset called "{preset}". Presets: {presets}
+commands.sirenscommands.worldpreset.empty = The "{preset}" preset does not set anything.
+commands.sirenscommands.worldpreset.applied = Applied the "{preset}" preset to {world}:
+commands.sirenscommands.worldpreset.failed = The "{preset}" preset could not be applied to {world}. The server log has the details.
+commands.sirenscommands.worldpreset.worldGone = World {world} closed before the preset could be applied.
+commands.sirenscommands.worldpreset.setting.none = nothing
+commands.sirenscommands.worldpreset.setting.pvp.on = PvP on
+commands.sirenscommands.worldpreset.setting.pvp.off = PvP off
+commands.sirenscommands.worldpreset.setting.fallDamage.on = fall damage on
+commands.sirenscommands.worldpreset.setting.fallDamage.off = fall damage off
+commands.sirenscommands.worldpreset.setting.npcSpawning.on = creatures spawn
+commands.sirenscommands.worldpreset.setting.npcSpawning.off = no new creatures
+commands.sirenscommands.worldpreset.setting.freezeNpcs.on = creatures frozen
+commands.sirenscommands.worldpreset.setting.freezeNpcs.off = creatures move
+commands.sirenscommands.worldpreset.setting.timePaused.on = time paused
+commands.sirenscommands.worldpreset.setting.timePaused.off = time runs
+commands.sirenscommands.worldpreset.setting.seasonalLooks.on = festive looks on
+commands.sirenscommands.worldpreset.setting.seasonalLooks.off = festive looks off
 
 
 # === staff ===
@@ -468,3 +523,18 @@ macroCommands.sirenscommands.top = Teleport to the highest surface above you (ru
 # === updateChecker ===
 
 updateChecker.sirenscommands.release.message = The Siren's Commands Mod version is outdated, Siren's Commands has released v{version}.
+
+
+# === rules page ===
+
+customUI.sirenscommands.rules.title = Server Rules
+customUI.sirenscommands.rules.intro = Please read the rules of this server, then accept them.
+customUI.sirenscommands.rules.introAccepted = The rules of this server.
+customUI.sirenscommands.rules.number = RULE {number, number}
+customUI.sirenscommands.rules.footer = Not ready? Choose Later and you will be asked again next time you join. /rules opens this page any time.
+customUI.sirenscommands.rules.footerAccepted = You have accepted these rules.
+customUI.sirenscommands.rules.accept = Accept
+customUI.sirenscommands.rules.later = Later
+customUI.sirenscommands.rules.close = Close
+customUI.sirenscommands.rules.accepted = Thanks for accepting the server rules.
+customUI.sirenscommands.rules.deferred = You can read and accept the rules any time with /rules.

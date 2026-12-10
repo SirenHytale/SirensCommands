@@ -1,0 +1,24 @@
+// One rule in the rules page. Appended into "#RulesList" once per configured
+// rule; RulesPage.java pushes the number and the rule's text.
+//
+//   #RuleNumber .TextSpans  "RULE 1", "RULE 2", ... (a lang key with the number)
+//   #RuleText   .Text   the owner's rule, as written in the config
+//
+// A Top group sizes itself to its children, so a rule that wraps onto two or
+// three lines gets the height it needs.
+Group {
+  LayoutMode: Top;
+  Anchor: (Bottom: 10);
+
+  Label #RuleNumber {
+    Anchor: (Height: 18);
+    Style: (FontSize: 14, TextColor: #89c4ff, RenderBold: true, LetterSpacing: 1);
+    Text: "";
+  }
+
+  Label #RuleText {
+    Anchor: (Left: 0, Right: 0);
+    Style: (FontSize: 16, TextColor: #bdd0e8, Wrap: true);
+    Text: "";
+  }
+}

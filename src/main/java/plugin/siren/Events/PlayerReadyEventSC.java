@@ -9,7 +9,11 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import plugin.siren.ECS.Components.SirenPlayerComponent;
 import plugin.siren.SirensCommands;
+import plugin.siren.Commands.Info.SeasonCmd;
 import plugin.siren.Commands.Util.GodCmd;
+import com.hypixel.hytale.server.core.universe.Universe;
+import plugin.siren.Utils.ModScheduler;
+import plugin.siren.Utils.UI.RulesPage;
 import plugin.siren.Utils.AfkManager;
 import plugin.siren.Utils.MailManager;
 import plugin.siren.Utils.NickManager;
@@ -19,6 +23,7 @@ import plugin.siren.Utils.SirensCmdUpdateChecker;
 import plugin.siren.Utils.Text;
 
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Everything that happens when a player arrives: their record in the index,
@@ -94,8 +99,13 @@ public class PlayerReadyEventSC {
             }
 
             sendMotd(playerRef);
+            sendSeasonLine(playerRef, world);
             sendMailNotice(playerRef, uuid);
             SirensCmdUpdateChecker.notifyAdmin(playerRef);
+
+            if(siren != null && SirensCommands.getConfig().isRulesShowOnJoin() && RulesPage.needsAcceptance(siren)){
+                openRulesLater(playerRef, 0);
+            }
         });
     }
 
@@ -123,6 +133,72 @@ public class PlayerReadyEventSC {
         for(String line : lines){
             playerRef.sendMessage(Message.raw(line).color(Text.ACCENT));
         }
+    }
+
+    /**
+     * The festive line: which seasonal looks are showing today, and until
+     * when. Silent outside a festive season, in a world with seasonal looks
+     * switched off, or when the owner turned the line off.
+     */
+    private static void sendSeasonLine(PlayerRef playerRef, World world){
+        var config = SirensCommands.getConfig();
+        if(!config.isMotdShowOnJoin() || !config.isMotdSeasonLine()){
+            return;
+        }
+        // A nicety: never let it cost the mail notice or the rules prompt
+        // that follow it (the model list can shift under an asset reload).
+        try {
+            Message line = SeasonCmd.joinLine(world);
+            if(line != null){
+                playerRef.sendMessage(line);
+            }
+        } catch(RuntimeException e){
+            SirensCommands.LOGGER.atWarning().withCause(e).log("Could not build the festive join line");
+        }
+    }
+
+    /** How long after joining the rules page first tries to open. */
+    private static final long RULES_FIRST_DELAY_SECONDS = 3;
+    /** How long to wait again when another page is in the way. */
+    private static final long RULES_RETRY_SECONDS = 5;
+    /** Tries before giving up until the next login. */
+    private static final int RULES_MAX_ATTEMPTS = 4;
+
+    /**
+     * Opens the rules page a few seconds after joining.
+     *
+     * <p>Never at PlayerReady itself: opening UI while the client is still
+     * syncing its interface on join can disconnect it. If another page is
+     * open by then (another mod's welcome screen), it is not replaced; this
+     * waits and tries again, a few times, then leaves it to the next login.
+     * The player is re-found through their {@link PlayerRef} each time, so a
+     * world change in the meantime is followed rather than lost.</p>
+     */
+    private static void openRulesLater(PlayerRef playerRef, int attempt){
+        long delay = attempt == 0 ? RULES_FIRST_DELAY_SECONDS : RULES_RETRY_SECONDS;
+        ModScheduler.schedule(() -> {
+            if(!playerRef.isValid()){
+                return;
+            }
+            UUID worldUuid = playerRef.getWorldUuid();
+            World world = worldUuid == null ? null : Universe.get().getWorld(worldUuid);
+            if(world == null || !world.isAlive()){
+                return;
+            }
+            world.execute(() -> {
+                Ref<EntityStore> ref = playerRef.getReference();
+                if(ref == null || !ref.isValid()){
+                    return;
+                }
+                SirenPlayerComponent siren = ref.getStore().getComponent(ref, SirenPlayerComponent.getComponentType());
+                if(siren == null || !RulesPage.needsAcceptance(siren)){
+                    return;
+                }
+                if(!RulesPage.open(ref, true) && attempt + 1 < RULES_MAX_ATTEMPTS){
+                    openRulesLater(playerRef, attempt + 1);
+                }
+            });
+        }, delay, TimeUnit.SECONDS);
     }
 
     /**

@@ -3,6 +3,8 @@ package plugin.siren.Utils.Data;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
+import plugin.siren.Utils.Config.WorldPreset;
 
 /**
  * Chat moderation state that has to outlive a restart, written to
@@ -32,12 +34,26 @@ public class ModerationData {
                     (data, value) -> data.Lockdown = value,
                     (data) -> data.Lockdown)
             .add()
+            // What /lockdown changed when it applied a world preset: one entry
+            // per world, holding only the settings the preset touched, at
+            // their values from before. Persisted so a restart during a
+            // lockdown can still put the worlds back when it is lifted.
+            .append(new KeyedCodec<WorldPreset[]>("Lockdown-Baseline", ArrayCodec.ofBuilderCodec(WorldPreset.CODEC, WorldPreset[]::new)),
+                    (data, value) -> data.LockdownBaseline = value == null ? new WorldPreset[0] : value,
+                    (data) -> data.LockdownBaseline)
+            .add()
+            .append(new KeyedCodec<String>("Lockdown-Preset", Codec.STRING),
+                    (data, value) -> data.LockdownPreset = value,
+                    (data) -> data.LockdownPreset)
+            .add()
             .build();
 
     private String[] Muted = new String[0];
     private boolean ChatLocked = false;
     private int SlowChatSeconds = 0;
     private boolean Lockdown = false;
+    private WorldPreset[] LockdownBaseline = new WorldPreset[0];
+    private String LockdownPreset = "";
 
     public ModerationData(){
     }
@@ -72,5 +88,21 @@ public class ModerationData {
 
     public void setLockdown(boolean value){
         this.Lockdown = value;
+    }
+
+    public WorldPreset[] getLockdownBaseline(){
+        return LockdownBaseline == null ? new WorldPreset[0] : LockdownBaseline;
+    }
+
+    public void setLockdownBaseline(WorldPreset[] value){
+        this.LockdownBaseline = value;
+    }
+
+    public String getLockdownPreset(){
+        return LockdownPreset == null ? "" : LockdownPreset;
+    }
+
+    public void setLockdownPreset(String value){
+        this.LockdownPreset = value;
     }
 }

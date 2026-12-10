@@ -1,0 +1,90 @@
+$C = "../../Common.ui";
+$Sounds = "../../Sounds.ui";
+
+// The server's rules, with an Accept button.
+//
+// Shown by /rules, and on join to a player who has not accepted the current
+// Rules-Version yet. Built on vanilla's DecoratedContainer, the same chrome as
+// the respawn-point naming page, so it reads as part of the game.
+//
+// Regions RulesPage.java writes into:
+//   #RulesTitle    heading
+//   #RulesIntro    one line under the heading
+//   #RulesList     the rules; one Parts/RuleRow.ui is appended per rule
+//   #RulesFooter   whether this player has accepted the current rules
+//   #AcceptButton  records acceptance; hidden once accepted
+//   #LaterButton   closes; worded "Later" before acceptance, "Close" after
+//
+// Every label starts empty and is pushed from Java: the text is en-US lang
+// keys, and a literal here would flash before the push.
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  $C.@DecoratedContainer {
+    Anchor: (Width: 620);
+
+    #Title {
+      $C.@Title #RulesTitle {
+        @Text = "";
+      }
+    }
+
+    #Content {
+      Padding: (Vertical: 22, Horizontal: 30);
+
+      Label #RulesIntro {
+        Anchor: (Left: 2, Right: 2);
+        Style: (FontSize: 16, TextColor: #9fb6d3, Wrap: true);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Height: 12);
+      }
+
+      // Fixed height with its own scrollbar, so a long rulebook scrolls
+      // inside the panel instead of pushing the buttons off the screen.
+      Group #RulesList {
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Anchor: (Height: 300);
+        Padding: (Full: 14);
+        Background: #0b141f(0.6);
+      }
+
+      Group {
+        Anchor: (Height: 12);
+      }
+
+      Label #RulesFooter {
+        Anchor: (Left: 2, Right: 2);
+        Style: (FontSize: 14, TextColor: #7d91a8, Wrap: true);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Height: 14);
+      }
+
+      Group #Buttons {
+        LayoutMode: Center;
+
+        $C.@TextButton #AcceptButton {
+          @Sounds = $Sounds.@SaveSettings;
+          @Anchor = (Right: 4);
+          Text: "";
+          FlexWeight: 1;
+        }
+
+        $C.@SecondaryTextButton #LaterButton {
+          @Sounds = $Sounds.@ButtonsCancel;
+          @Anchor = (Left: 4);
+          Text: "";
+          FlexWeight: 1;
+        }
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

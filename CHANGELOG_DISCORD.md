@@ -1,3 +1,35 @@
+# Siren's Commands Discord Changelog - v1.4.0
+
+Discord chat markdown doesn't support inline colors (that's a CurseForge-only HTML trick), so this uses Discord's native heading/bullet formatting with single-asterisk emphasis. Copy-paste the block below directly into Discord as one message (1510 characters, under the 2000 cap). The full details are in `CHANGELOG_CURSEFORGE.md`, which the message links to.
+
+---
+
+## ⚔️ Siren's Commands v1.4.0 -- Update 8
+
+*Now built for Hytale's Update 8.* v1.3.0 shuts an Update 8 server down at start-up, so update the mod before your server. Still on Update 7? Stay on v1.3.0.
+
+### ✨ New
+- *Rules page* -- `/rules` opens your rules with *Accept* and *Later* buttons, and new players see it a few seconds after joining. Edited the rules? Raise `Rules-Version` and everyone is asked again.
+- `/bctitle <title> | <subtitle>` -- an announcement across everyone's screen, with a copy in chat.
+- `/season` -- which festive looks are showing, until when, and what's next. Admins can switch them per world with `/season on` and `/season off`.
+- `/worldpreset` -- PvE, PvP, Event and Maintenance world settings in one command, or your own from the config.
+- `/lockdown` can apply a preset to every world and put each one back exactly as it was when you lift it (opt-in: `Lockdown-World-Preset`).
+
+### 🔧 Fixed for Update 8
+- Start-up no longer stops the server: metrics and the update check run on the mod's own thread.
+- `/rtp` can't drop you into a lake or lava that hadn't loaded yet.
+- `/thru` can't put you inside a wall that hadn't loaded yet.
+
+Drop-in upgrade: config, homes, mail, nicknames, mutes and playtime all carry over. Back up your worlds before updating your server.
+
+📜 Full changelog on CurseForge: <https://www.curseforge.com/hytale/mods/sirenscommands>
+
+Free, and staying free -- if you'd like to support the work: <https://sirenhytale.com/store/>
+
+@Siren's Commands Changelog
+
+---
+
 # Siren's Commands Discord Changelog - v1.2.0
 
 v1.2.0 updates the mod to run on current Hytale servers and tightens up permissions -- no new commands, but *if you run homes, nicknames, kits, or the inventory-tidy commands open to everyone right now, check your permission groups after updating.*

@@ -1,19 +1,5 @@
-/*
- * HStats - Hytale Mod Metrics (hstats.dev)
- *
- * HStats is a simple metrics system for Hytale mods. Inspired by bStats.
- * This file is designed to be copied into your mod's source code, so you
- * can easily integrate HStats into your mod.
- *
- * You are not allowed to modify the code in this file besides the package name.
- * If you are found to have modified information being sent to HStats, you will be
- * banned from using the service. (Also it's a stats website why would you do that)
- *
- * Created by Al3xWarrior
- */
 package plugin.siren.Utils;
 
-import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.universe.Universe;
 
 import java.io.IOException;
@@ -28,7 +14,27 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.StringJoiner;
 import java.util.UUID;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+
+/*
+ * HStats - Hytale Mod Metrics (hstats.dev)
+ *
+ * HStats is a simple metrics system for Hytale mods. Inspired by bStats.
+ * This file is designed to be copied into your mod's source code, so you
+ * can easily integrate HStats into your mod.
+ *
+ * You are not allowed to modify the code in this file besides the package name.
+ * If you are found to have modified information being sent to HStats, you will be
+ * banned from using the service. (Also it's a stats website why would you do that)
+ *
+ * Created by Al3xWarrior
+ *
+ * Author: al3x
+ * Date Copied: 2026/02/25
+ * Link: https://github.com/hstats-dev/HStatsExamplePlugin/blob/main/src/main/java/com/al3x/HStats.java
+ *
+ */
 
 public class HStats {
 
@@ -38,6 +44,7 @@ public class HStats {
     private final String modUUID;
     private final String modVersion;
     private final String serverUUID;
+    private volatile ScheduledFuture<?> future;
 
     /**
      * Initializes HStats for your mod.
@@ -56,9 +63,23 @@ public class HStats {
             return; // Metrics disabled by server owner
         }
 
-        logMetrics();
-        addModToServer();
-        HytaleServer.SCHEDULED_EXECUTOR.scheduleAtFixedRate(this::logMetrics, 5, 5, TimeUnit.MINUTES);
+        // Local change (mod owner, as in Mermaids): Server API 0.8 removed HytaleServer.SCHEDULED_EXECUTOR, and
+        // touching it now shuts the server down. Everything runs on the mod's own scheduler thread instead, and the
+        // first two requests no longer block the plugin constructor (they ran on the boot thread before).
+        ModScheduler.execute(() -> {
+            logMetrics();
+            addModToServer();
+        });
+        this.future = ModScheduler.scheduleAtFixedRate(this::logMetrics, 5, 5, TimeUnit.MINUTES);
+    }
+
+    /** Cancels the periodic metrics task. */
+    public void close() {
+        ScheduledFuture<?> f = this.future;
+        if (f != null) {
+            f.cancel(false);
+            this.future = null;
+        }
     }
 
     public HStats(String modUUID) {
@@ -117,6 +138,8 @@ public class HStats {
             HttpURLConnection http = (HttpURLConnection) url.openConnection();
 
             http.setRequestMethod("POST");
+            http.setConnectTimeout(10_000);
+            http.setReadTimeout(10_000);
             http.setDoOutput(true);
             http.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
 

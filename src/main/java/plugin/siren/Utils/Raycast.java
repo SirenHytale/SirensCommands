@@ -1,6 +1,5 @@
 package plugin.siren.Utils;
 
-import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -19,8 +18,15 @@ import javax.annotation.Nullable;
  * {@code World}-level block accessor, which is not safe for a chunk that may
  * not be resident. Since engine 0.7.0 blocks live on chunk sections, read
  * through the engine's own {@link SectionReader} (it loads nothing and caches
- * each section it resolves). An unloaded column stops the walk rather than
- * being guessed at.</p>
+ * each section it resolves).</p>
+ *
+ * <p>Engine 0.8 loads sections on their own: a resident column no longer
+ * means its blocks are readable, and {@link SectionReader} reads a section
+ * that is not in memory as air. So residency is checked per SECTION. A
+ * section the world cannot hold (outside its height, or one the generator
+ * found absent - {@code ChunkStore.canContainSection}) is truly empty and is
+ * walked through; any other missing section stops the walk rather than being
+ * guessed at, since guessing "air" would put {@code /thru} inside a wall.</p>
  */
 public final class Raycast {
 
@@ -54,10 +60,8 @@ public final class Raycast {
     @Nullable
     public static Hit toSurface(@Nonnull World world, @Nonnull Vector3d origin,
                                 @Nonnull Vector3d direction, double maxDistance){
-        SectionReader blocks = new SectionReader(world.getChunkStore());
-        boolean columnLoaded = false;
-        int columnX = Integer.MIN_VALUE;
-        int columnZ = Integer.MIN_VALUE;
+        ChunkStore chunkStore = world.getChunkStore();
+        SectionReader blocks = new SectionReader(chunkStore);
 
         Vector3d lastEmpty = null;
 
@@ -66,15 +70,7 @@ public final class Raycast {
             int y = (int) Math.floor(origin.y() + direction.y() * along);
             int z = (int) Math.floor(origin.z() + direction.z() * along);
 
-            // One chunk lookup per COLUMN rather than per step - the lookup is
-            // the expensive half, and a long ray crosses only a few chunks.
-            if(x >> 5 != columnX || z >> 5 != columnZ){
-                columnX = x >> 5;
-                columnZ = z >> 5;
-                columnLoaded = isColumnLoaded(world, x, z);
-            }
-
-            if(!columnLoaded){
+            if(!readable(chunkStore, blocks, x, y, z)){
                 return null;
             }
 
@@ -106,10 +102,8 @@ public final class Raycast {
     @Nullable
     public static Hit throughWall(@Nonnull World world, @Nonnull Vector3d origin,
                                   @Nonnull Vector3d direction, double maxDistance){
-        SectionReader blocks = new SectionReader(world.getChunkStore());
-        boolean columnLoaded = false;
-        int columnX = Integer.MIN_VALUE;
-        int columnZ = Integer.MIN_VALUE;
+        ChunkStore chunkStore = world.getChunkStore();
+        SectionReader blocks = new SectionReader(chunkStore);
 
         boolean insideWall = false;
 
@@ -118,13 +112,7 @@ public final class Raycast {
             int y = (int) Math.floor(origin.y() + direction.y() * along);
             int z = (int) Math.floor(origin.z() + direction.z() * along);
 
-            if(x >> 5 != columnX || z >> 5 != columnZ){
-                columnX = x >> 5;
-                columnZ = z >> 5;
-                columnLoaded = isColumnLoaded(world, x, z);
-            }
-
-            if(!columnLoaded){
+            if(!readable(chunkStore, blocks, x, y, z)){
                 return null;
             }
 
@@ -143,6 +131,9 @@ public final class Raycast {
 
             // Two blocks of headroom, or the player is teleported into a
             // ceiling and immediately suffocates.
+            if(!readable(chunkStore, blocks, x, y + 1, z)){
+                return null;
+            }
             if(blocks.getBlock(x, y + 1, z) == BlockType.EMPTY_ID){
                 return new Hit(new Vector3d(x + 0.5, y, z + 0.5), true);
             }
@@ -151,10 +142,16 @@ public final class Raycast {
         return null;
     }
 
-    /** @return whether the chunk column covering that position is currently resident. */
-    private static boolean isColumnLoaded(@Nonnull World world, int blockX, int blockZ){
-        long chunkIndex = ChunkUtil.indexChunkFromBlock(blockX, blockZ);
-        Ref<ChunkStore> chunkRef = world.getChunkStore().getChunkReference(chunkIndex);
-        return chunkRef != null && chunkRef.isValid();
+    /**
+     * Whether a read at that block tells the truth: its section is in memory,
+     * or it is one the world cannot hold, which reads as empty and IS empty.
+     * Loads nothing. {@link SectionReader} caches the sections it resolves, so
+     * repeated steps inside one section cost a map lookup.
+     */
+    private static boolean readable(@Nonnull ChunkStore chunkStore, @Nonnull SectionReader blocks,
+                                    int x, int y, int z){
+        return blocks.hasStorageInMemory(x, y, z)
+                || !chunkStore.canContainSection(ChunkUtil.chunkCoordinate(x),
+                        ChunkUtil.chunkCoordinate(y), ChunkUtil.chunkCoordinate(z));
     }
 }

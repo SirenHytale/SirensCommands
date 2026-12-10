@@ -83,6 +83,11 @@ public class SirenPlayerComponent implements Component<EntityStore> {
                     (component, value) -> component.god = value,
                     (component) -> component.god)
             .add()
+            // The Rules-Version this player last accepted; 0 = never.
+            .append(new KeyedCodec<Integer>("Rules-Accepted-Version", Codec.INTEGER),
+                    (component, value) -> component.rulesAcceptedVersion = value == null ? 0 : value,
+                    (component) -> component.rulesAcceptedVersion)
+            .add()
             .build();
 
     @Nonnull
@@ -94,6 +99,7 @@ public class SirenPlayerComponent implements Component<EntityStore> {
     @Nullable
     private String nickname;
     private boolean god;
+    private int rulesAcceptedVersion;
     @Nullable
     private String deathWorld;
     private double deathX;
@@ -123,6 +129,7 @@ public class SirenPlayerComponent implements Component<EntityStore> {
         this.ignored = other.ignored.clone();
         this.nickname = other.nickname;
         this.god = other.god;
+        this.rulesAcceptedVersion = other.rulesAcceptedVersion;
         this.deathWorld = other.deathWorld;
         this.deathX = other.deathX;
         this.deathY = other.deathY;
@@ -133,6 +140,17 @@ public class SirenPlayerComponent implements Component<EntityStore> {
     @Override
     public Component<EntityStore> clone(){
         return new SirenPlayerComponent(this);
+    }
+
+    // --- Rules -------------------------------------------------------------
+
+    /** @return the rules version this player last accepted, 0 if never. */
+    public int getRulesAcceptedVersion(){
+        return rulesAcceptedVersion;
+    }
+
+    public void setRulesAcceptedVersion(int version){
+        this.rulesAcceptedVersion = Math.max(0, version);
     }
 
     // --- Homes -------------------------------------------------------------
