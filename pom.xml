@@ -48,15 +48,14 @@
                                 <!--
                                     Both destinations resolve on macOS and Windows alike: the test server sits
                                     beside this module in the workspace, and the client's mods folder is under the
-                                    user's home. 1.4.0 targets the Hytale 0.8 pre-release (Update 8), which both
-                                    launchers keep in the pre-release patchline's own folder, data/pre-release/Mods.
-                                    Switch back to UserData/Mods once 0.8.0 reaches the release patchline.
+                                    user's home. 1.4.0 targets Hytale 0.8.1, the release patchline (Update 8), whose
+                                    client reads UserData/Mods (moved off data/pre-release/Mods 2026-12-13).
                                 -->
                                 <property name="sirenscommands.serverMods"
                                           location="${project.basedir}/../.hytale-server/Server/mods"/>
                                 <condition property="sirenscommands.userMods"
-                                           value="${user.home}/Library/Application Support/Hytale/data/pre-release/Mods"
-                                           else="${user.home}/AppData/Roaming/Hytale/data/pre-release/Mods">
+                                           value="${user.home}/Library/Application Support/Hytale/UserData/Mods"
+                                           else="${user.home}/AppData/Roaming/Hytale/UserData/Mods">
                                     <os family="mac"/>
                                 </condition>
 
@@ -87,7 +86,7 @@
                                         failonerror="false"/>
                                 <available file="${sirenscommands.userMods}/${project.build.finalName}.jar"
                                            property="sirenscommands.userJarLocked"/>
-                                <fail message="Could not replace ${project.build.finalName}.jar in the pre-release client's mods folder - it is locked. Close the Hytale client, then build again."
+                                <fail message="Could not replace ${project.build.finalName}.jar in the release client's mods folder - it is locked. Close the Hytale client, then build again."
                                       if="sirenscommands.userJarLocked"/>
                                 <copy file="${project.build.directory}/${project.build.finalName}.jar"
                                       todir="${sirenscommands.userMods}"/>
@@ -114,7 +113,7 @@
         <dependency>
             <groupId>com.hypixel.hytale</groupId>
             <artifactId>Server</artifactId>
-            <version>0.8.0-pre.8</version>
+            <version>0.8.1</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
